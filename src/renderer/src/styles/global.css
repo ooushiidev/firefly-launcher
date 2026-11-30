@@ -1,0 +1,83 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--ff-bg);
+  color: var(--ff-text);
+  font-family: var(--ff-font-body);
+  font-weight: 600;
+  overflow: hidden;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+  /* Stops the pixel font squashing letters together (it turned "Firefly" into "FireAy") */
+  font-variant-ligatures: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--ff-font-display);
+  font-weight: 700;
+}
+
+p {
+  margin: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ff-gold);
+  outline-offset: 3px;
+}
+
+/* Cosy wooden scrollbars */
+::-webkit-scrollbar {
+  width: 12px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--ff-wood-dark);
+  border: 3px solid var(--ff-bg);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ff-wood);
+}
+
+/* Wood grain used on cards and panels */
+.wood {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 9px, var(--ff-wood-grain) 9px 11px),
+    var(--ff-wood);
+  border: var(--ff-border) solid var(--ff-wood-edge);
+  border-radius: var(--ff-radius);
+  box-shadow: var(--ff-lift);
+}
+
+/* People who turn off animations in Windows get a calm Firefly */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

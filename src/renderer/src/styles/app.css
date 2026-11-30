@@ -1,0 +1,322 @@
+/* ---------- Layout ---------- */
+
+.app {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ff-bg);
+}
+
+.app__header {
+  position: relative;
+  flex: none;
+  height: var(--ff-header-height);
+}
+
+.app__content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.pixel {
+  image-rendering: pixelated;
+  flex: none;
+}
+
+/* ---------- Pixel forest ---------- */
+
+.forest {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.forest__sky1 { fill: var(--ff-sky-1); }
+.forest__sky2 { fill: var(--ff-sky-2); }
+.forest__sky3 { fill: var(--ff-sky-3); }
+.forest__sun { fill: var(--ff-sun); }
+.forest__far { fill: var(--ff-tree-far); }
+.forest__mid { fill: var(--ff-tree-mid); }
+.forest__near { fill: var(--ff-tree-near); }
+.forest__ground { fill: var(--ff-bg); }
+
+.drift {
+  animation: drift 9s ease-in-out infinite alternate;
+}
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-12px); }
+}
+
+/* ---------- Title bar ---------- */
+
+.titlebar {
+  position: relative;
+  z-index: 2;
+  height: var(--ff-titlebar-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-left: 18px;
+  -webkit-app-region: drag;
+}
+
+.no-drag {
+  -webkit-app-region: no-drag;
+}
+
+.titlebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 150px;
+}
+
+.titlebar__badge {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  background: var(--ff-wood);
+  border: var(--ff-border) solid var(--ff-wood-edge);
+  border-radius: 10px;
+}
+
+.firefly-mark {
+  filter: drop-shadow(0 0 4px var(--ff-firefly-glow));
+}
+
+.titlebar__name {
+  font-family: var(--ff-font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--ff-text-on-sky);
+}
+
+.titlebar__nav {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: var(--ff-wood-dark);
+  border: var(--ff-border) solid var(--ff-wood-edge);
+  border-radius: var(--ff-radius);
+}
+
+.titlebar__tab {
+  padding: 7px 18px;
+  border: none;
+  border-radius: var(--ff-radius-sm);
+  background: transparent;
+  color: var(--ff-text-soft);
+  font-size: 15px;
+  font-weight: 700;
+  transition: background 0.15s ease;
+}
+.titlebar__tab:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+.titlebar__tab[aria-current='page'] {
+  background: var(--ff-wood-light);
+  color: #fff4dc;
+  font-weight: 800;
+}
+
+.titlebar__controls {
+  display: flex;
+  align-self: flex-start;
+  min-width: 150px;
+  justify-content: flex-end;
+}
+
+.window-btn {
+  width: 48px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  color: var(--ff-text-on-sky);
+  transition: background 0.15s ease;
+}
+.window-btn:hover {
+  background: rgba(42, 26, 12, 0.14);
+}
+.window-btn--close:hover {
+  background: var(--ff-danger);
+  color: #fff;
+}
+
+/* ---------- Screens ---------- */
+
+.screen {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 26px 36px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.screen__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.screen__heading h1 {
+  font-size: 36px;
+  color: var(--ff-text);
+}
+.screen__sub {
+  font-size: 16px;
+  color: var(--ff-text-muted);
+}
+
+/* ---------- Instances ---------- */
+
+.instance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 22px;
+}
+
+.new-instance {
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 3px dashed #7a5a36;
+  border-radius: var(--ff-radius);
+  background: rgba(122, 78, 42, 0.18);
+  color: var(--ff-firefly);
+  font-size: 16px;
+  font-weight: 800;
+  transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+.new-instance:hover {
+  background: rgba(122, 78, 42, 0.3);
+  border-color: var(--ff-gold);
+  transform: translateY(-2px);
+}
+.new-instance__icon {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--ff-wood-edge);
+}
+
+.empty-note {
+  grid-column: span 2;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 22px 26px;
+  border-radius: var(--ff-radius);
+  background: var(--ff-surface);
+  border: 2px solid rgba(122, 78, 42, 0.45);
+}
+.empty-note__title {
+  font-family: var(--ff-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.empty-note__text {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ff-text-muted);
+}
+.empty-note__soon {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ff-moss);
+}
+
+/* ---------- Coming soon ---------- */
+
+.coming-soon {
+  max-width: 640px;
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+  padding: 24px 28px;
+}
+.coming-soon__title {
+  font-family: var(--ff-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--ff-firefly);
+}
+.coming-soon__text {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--ff-text-soft);
+}
+.coming-soon__list {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ff-text);
+}
+
+/* ---------- Little animations ---------- */
+
+.flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame 0.9s ease-in-out infinite;
+}
+@keyframes flame {
+  0%, 100% { transform: scaleY(1) scaleX(1); }
+  50% { transform: scaleY(1.15) scaleX(0.94); }
+}
+
+.flicker {
+  animation: flicker 2.2s ease-in-out infinite;
+}
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  40% { opacity: 0.82; }
+  60% { opacity: 0.95; }
+}
+
+/* ---------- Fireflies ---------- */
+
+.fireflies {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fireflies__bug {
+  position: absolute;
+  border-radius: 1px;
+  background: var(--ff-firefly);
+  box-shadow: 0 0 10px 4px var(--ff-firefly-glow);
+  opacity: 0.2;
+  animation-name: firefly-float;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+@keyframes firefly-float {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translate(0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate(var(--drift-x), var(--drift-y));
+  }
+}

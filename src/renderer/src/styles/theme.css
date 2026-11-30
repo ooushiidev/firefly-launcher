@@ -1,0 +1,64 @@
+/*
+ * ✨ Firefly's look lives here ✨
+ *
+ * Every colour, font, corner and shadow the app uses comes from these variables.
+ * To change the look, change it here. Future themes (Cabin, Midnight, Blossom...)
+ * will each be another block like this with its own data-theme name.
+ *
+ * Current: "Autumn Forest Den", a placeholder until the final look is decided.
+ */
+
+:root,
+[data-theme='autumn'] {
+  /* Ground and surfaces */
+  --ff-bg: #241f14;
+  --ff-bg-deep: #1b170f;
+  --ff-surface: #2f2718;
+
+  /* Wood (cards, nav, panels) */
+  --ff-wood: #7a4e2a;
+  --ff-wood-light: #8a5a30;
+  --ff-wood-dark: #5a3820;
+  --ff-wood-edge: #3e2512;
+  --ff-wood-shadow: #2e1c0e;
+  --ff-wood-grain: rgba(0, 0, 0, 0.08);
+
+  /* Text */
+  --ff-text: #fbefd5;
+  --ff-text-soft: #f1ddb4;
+  --ff-text-muted: #d4bf94;
+  --ff-text-on-sky: #2a1a0c;
+
+  /* Accents */
+  --ff-ember: #b4481a;
+  --ff-ember-edge: #7a2e10;
+  --ff-gold: #ffd36b;
+  --ff-firefly: #ffe08a;
+  --ff-firefly-glow: rgba(255, 214, 110, 0.6);
+  --ff-moss: #c8db9a;
+  --ff-danger: #c8473a;
+
+  /* The pixel forest at the top */
+  --ff-sky-1: #f4c46a;
+  --ff-sky-2: #f0a85a;
+  --ff-sky-3: #e08a4e;
+  --ff-sun: #ffe3a0;
+  --ff-tree-far: #b66a43;
+  --ff-tree-mid: #6e6a33;
+  --ff-tree-near: #33391c;
+
+  /* Type */
+  --ff-font-display: 'Pixelify Sans', 'Consolas', monospace;
+  --ff-font-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+
+  /* Shape */
+  --ff-radius-sm: 8px;
+  --ff-radius: 12px;
+  --ff-radius-lg: 16px;
+  --ff-border: 3px;
+  --ff-lift: 0 8px 0 var(--ff-wood-shadow);
+
+  /* Layout */
+  --ff-titlebar-height: 52px;
+  --ff-header-height: 190px;
+}
