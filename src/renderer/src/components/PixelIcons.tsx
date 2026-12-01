@@ -27,6 +27,101 @@ export function FireflyMark({ size = 28 }: IconProps): React.JSX.Element {
   )
 }
 
+/* ---------- Sidebar icons (smooth outlines, coloured by the text colour) ---------- */
+
+function Outline({ size = 20, children }: IconProps & { children: React.ReactNode }): React.JSX.Element {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+
+/** Four rounded tiles. */
+export function InstancesIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <rect x="3.5" y="3.5" width="7" height="7" rx="2" />
+      <rect x="13.5" y="3.5" width="7" height="7" rx="2" />
+      <rect x="3.5" y="13.5" width="7" height="7" rx="2" />
+      <rect x="13.5" y="13.5" width="7" height="7" rx="2" />
+    </Outline>
+  )
+}
+
+/** A t-shirt, for skins and capes. */
+export function WardrobeIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <path d="M8.5 3.5 4.5 5.6 2.5 9.6 5.8 11.2 6.5 10.2V20.5h11V10.2l.7 1 3.3-1.6-2-4-4-2.1c-.6 1.6-1.9 2.5-3.5 2.5S9.1 5.1 8.5 3.5Z" />
+    </Outline>
+  )
+}
+
+/** A paint brush. */
+export function ThemesIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <path d="M18.6 3.4a1.9 1.9 0 0 1 2.7 2.7l-7.6 7.6-2.7-2.7Z" />
+      <path d="M10.3 11.7c-2.2-.3-4.3 1.3-4.6 3.5-.2 1.6-1 2.9-2.4 3.6 1.4 1 3.1 1.5 4.8 1.4 2.8-.2 4.9-2.6 4.8-5.4" />
+    </Outline>
+  )
+}
+
+/** Sparkles, for What's new. */
+export function SparklesIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <path d="M10 3.5c.6 3.4 2.6 5.4 6 6-3.4.6-5.4 2.6-6 6-.6-3.4-2.6-5.4-6-6 3.4-.6 5.4-2.6 6-6Z" />
+      <path d="M18 14.5c.3 1.7 1.3 2.7 3 3-1.7.3-2.7 1.3-3 3-.3-1.7-1.3-2.7-3-3 1.7-.3 2.7-1.3 3-3Z" />
+    </Outline>
+  )
+}
+
+/** A cog wheel. */
+export function CogIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <path d="M19.09 9.88 21.41 10.09 21.41 13.91 19.09 14.12 18.51 15.52 20 17.3 17.3 20 15.52 18.51 14.12 19.09 13.91 21.41 10.09 21.41 9.88 19.09 8.48 18.51 6.7 20 4 17.3 5.49 15.52 4.91 14.12 2.59 13.91 2.59 10.09 4.91 9.88 5.49 8.48 4 6.7 6.7 4 8.48 5.49 9.88 4.91 10.09 2.59 13.91 2.59 14.12 4.91 15.52 5.49 17.3 4 20 6.7 18.51 8.48Z" />
+      <circle cx="12" cy="12" r="3.2" />
+    </Outline>
+  )
+}
+
+/** A generic pixel player head, until we can show the real skin. */
+export function PlayerHead({ size = 34 }: IconProps): React.JSX.Element {
+  return (
+    <svg
+      className="pixel player-head"
+      width={size}
+      height={size}
+      viewBox="0 0 8 8"
+      shapeRendering="crispEdges"
+      aria-hidden="true"
+    >
+      <rect width="8" height="8" fill="#E8B98F" />
+      <rect width="8" height="2" fill="#6B3E22" />
+      <rect y="2" width="1" height="2" fill="#6B3E22" />
+      <rect x="7" y="2" width="1" height="2" fill="#6B3E22" />
+      <rect x="1" y="4" width="2" height="1" fill="#FFFFFF" />
+      <rect x="2" y="4" width="1" height="1" fill="#3D6FB4" />
+      <rect x="5" y="4" width="2" height="1" fill="#FFFFFF" />
+      <rect x="5" y="4" width="1" height="1" fill="#3D6FB4" />
+      <rect x="3" y="6" width="2" height="1" fill="#8A4B3A" />
+    </svg>
+  )
+}
+
 export function PlusIcon({ size = 24 }: IconProps): React.JSX.Element {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">

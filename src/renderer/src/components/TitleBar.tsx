@@ -1,20 +1,10 @@
 import { useEffect, useState } from 'react'
-import { FireflyMark } from './PixelIcons'
 
-export type ScreenId = 'instances' | 'themes' | 'settings'
-
-const NAV: { id: ScreenId; label: string }[] = [
-  { id: 'instances', label: 'Instances' },
-  { id: 'themes', label: 'Themes' },
-  { id: 'settings', label: 'Settings' }
-]
-
-interface TitleBarProps {
-  screen: ScreenId
-  onNavigate: (screen: ScreenId) => void
-}
-
-export function TitleBar({ screen, onNavigate }: TitleBarProps): React.JSX.Element {
+/**
+ * The draggable strip across the top of the forest, with Firefly's own
+ * minimise / maximise / close buttons. Double-click it to maximise.
+ */
+export function TitleBar(): React.JSX.Element {
   const [maximized, setMaximized] = useState(false)
 
   useEffect(() => {
@@ -24,28 +14,6 @@ export function TitleBar({ screen, onNavigate }: TitleBarProps): React.JSX.Eleme
 
   return (
     <header className="titlebar" onDoubleClick={() => window.firefly.window.toggleMaximize()}>
-      <div className="titlebar__brand">
-        <span className="titlebar__badge">
-          <FireflyMark />
-        </span>
-        <span className="titlebar__name">Firefly</span>
-      </div>
-
-      <nav className="titlebar__nav no-drag" aria-label="Main">
-        {NAV.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className="titlebar__tab"
-            aria-current={screen === item.id ? 'page' : undefined}
-            onClick={() => onNavigate(item.id)}
-            onDoubleClick={(e) => e.stopPropagation()}
-          >
-            {item.label}
-          </button>
-        ))}
-      </nav>
-
       <div className="titlebar__controls no-drag" onDoubleClick={(e) => e.stopPropagation()}>
         <button
           type="button"

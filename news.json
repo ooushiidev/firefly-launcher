@@ -1,0 +1,34 @@
+{
+  "posts": [
+    {
+      "id": "2026-12-01-painted-themes",
+      "date": "2026-12-01",
+      "tag": "New",
+      "title": "Six painted themes 🎨",
+      "body": "Firefly now has six storybook-style paintings across the top, one for each theme. Pick yours on the Themes page.",
+      "items": [
+        "Autumn, Midnight, Blossom, Winter, Bees and Meadow",
+        "Each theme has its own floating fireflies, snow, petals, bees or pollen",
+        "Winter switches itself on every December (you can turn that off)"
+      ]
+    },
+    {
+      "id": "2026-12-01-new-look",
+      "date": "2026-12-01",
+      "tag": "Update",
+      "title": "A cosier new look",
+      "body": "A new sidebar, softer rounded corners and see-through frosted glass panels everywhere.",
+      "items": [
+        "Instances, Wardrobe, Themes and What's new in the sidebar",
+        "Your account and Settings live at the bottom"
+      ]
+    },
+    {
+      "id": "2026-11-30-hello",
+      "date": "2026-11-30",
+      "tag": "News",
+      "title": "Hello from Firefly ✨",
+      "body": "The very first version of Firefly Launcher. It doesn't launch the game just yet, but it's on the way."
+    }
+  ]
+}

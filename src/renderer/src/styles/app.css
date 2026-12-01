@@ -4,9 +4,32 @@
   position: relative;
   height: 100%;
   display: flex;
-  flex-direction: column;
   overflow: hidden;
-  background: var(--ff-bg);
+  /* Soft warm glows in the dark, so the see-through panels have something to blur */
+  background:
+    radial-gradient(ellipse 70% 55% at 78% 18%, var(--ff-glow-1), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 18% 85%, var(--ff-glow-2), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 70% 95%, var(--ff-glow-3), transparent 70%),
+    var(--ff-bg);
+}
+
+/* The forest behind everything (even behind the sidebar) */
+.app__backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: var(--ff-header-height);
+  z-index: 0;
+}
+
+.app__main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .app__header {
@@ -17,7 +40,6 @@
 
 .app__content {
   position: relative;
-  z-index: 1;
   flex: 1;
   overflow-y: auto;
 }
@@ -27,30 +49,244 @@
   flex: none;
 }
 
-/* ---------- Pixel forest ---------- */
+.no-drag {
+  -webkit-app-region: no-drag;
+}
 
-.forest {
+/* ---------- Sidebar (a floating pane of frosted glass) ---------- */
+
+.sidebar {
+  position: relative;
+  z-index: 2;
+  flex: none;
+  width: var(--ff-sidebar-width);
+  margin: var(--ff-sidebar-gap);
+  margin-right: 0;
+  display: flex;
+  flex-direction: column;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 15px, rgba(0, 0, 0, 0.06) 15px 17px),
+    var(--ff-sidebar-bg);
+  backdrop-filter: var(--ff-blur);
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: var(--ff-radius-lg);
+  box-shadow: var(--ff-lift);
+  overflow: hidden;
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 78px;
+  padding: 0 18px;
+  -webkit-app-region: drag;
+}
+
+.sidebar__badge {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--ff-glass-strong);
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: 14px;
+}
+
+.firefly-mark {
+  filter: drop-shadow(0 0 4px var(--ff-particle-glow));
+}
+
+.sidebar__name {
+  font-family: var(--ff-font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--ff-text);
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+.sidebar__nav {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+}
+
+.sidebar__item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ff-text-soft);
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.sidebar__item:hover {
+  background: var(--ff-glass-soft);
+  color: var(--ff-text);
+}
+.sidebar__item[aria-current='page'] {
+  background: var(--ff-glass-strong);
+  border-color: var(--ff-glass-border-strong);
+  color: var(--ff-text);
+  font-weight: 800;
+  box-shadow: 0 6px 18px rgba(10, 6, 2, 0.25);
+}
+
+.sidebar__dot {
+  width: 9px;
+  height: 9px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--ff-accent);
+  box-shadow: 0 0 8px 2px var(--ff-accent-soft);
+}
+
+.sidebar__icon {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--ff-text-muted);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.sidebar__item[aria-current='page'] .sidebar__icon {
+  background: rgba(30, 18, 8, 0.5);
+  color: var(--ff-accent);
+}
+
+.sidebar__footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 10px;
+  padding: 10px;
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.account {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.player-head {
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px var(--ff-glass-border);
+}
+
+.account__text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.account__name {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ff-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.account__status {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ff-text-muted);
+}
+
+.footer-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: 14px;
+  background: var(--ff-glass-soft);
+  color: var(--ff-text-soft);
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.footer-btn:hover {
+  background: var(--ff-glass-strong);
+  color: var(--ff-text);
+}
+.footer-btn[aria-current='page'] {
+  background: var(--ff-glass-strong);
+  border-color: var(--ff-glass-border-strong);
+  color: var(--ff-accent);
+}
+
+/* ---------- Storybook scenes (painted look) ---------- */
+
+.storybook {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  /* A little taller than the header, so the painting fades softly into the app below */
+  height: calc(var(--ff-header-height) + 30px);
+  pointer-events: none;
+}
+
+.storybook__svg {
+  display: block;
   width: 100%;
   height: 100%;
-  display: block;
 }
-.forest__sky1 { fill: var(--ff-sky-1); }
-.forest__sky2 { fill: var(--ff-sky-2); }
-.forest__sky3 { fill: var(--ff-sky-3); }
-.forest__sun { fill: var(--ff-sun); }
-.forest__far { fill: var(--ff-tree-far); }
-.forest__mid { fill: var(--ff-tree-mid); }
-.forest__near { fill: var(--ff-tree-near); }
-.forest__ground { fill: var(--ff-bg); }
 
-.drift {
-  animation: drift 9s ease-in-out infinite alternate;
+.storybook__clouds {
+  animation: clouds-drift 70s ease-in-out infinite alternate;
 }
-@keyframes drift {
+@keyframes clouds-drift {
   from { transform: translateX(0); }
-  to { transform: translateX(-12px); }
+  to { transform: translateX(-60px); }
+}
+
+.storybook__clouds-far {
+  animation: clouds-drift 110s ease-in-out infinite alternate-reverse;
+}
+
+.storybook__smoke {
+  animation: smoke 4s ease-in-out infinite;
+}
+@keyframes smoke {
+  0%, 100% { transform: translate(0, 0); opacity: 0.9; }
+  50% { transform: translate(3px, -3px); opacity: 0.6; }
+}
+
+.storybook__star {
+  animation: twinkle 3.5s ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.2; }
+}
+
+.storybook__rays {
+  animation: rays 9s ease-in-out infinite;
+}
+@keyframes rays {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* In the little theme previews, the painting just fills the box */
+.theme-card__preview .storybook {
+  height: 100%;
 }
 
 /* ---------- Title bar ---------- */
@@ -60,92 +296,36 @@
   z-index: 2;
   height: var(--ff-titlebar-height);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  padding-left: 18px;
+  justify-content: flex-end;
   -webkit-app-region: drag;
-}
-
-.no-drag {
-  -webkit-app-region: no-drag;
-}
-
-.titlebar__brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 150px;
-}
-
-.titlebar__badge {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  background: var(--ff-wood);
-  border: var(--ff-border) solid var(--ff-wood-edge);
-  border-radius: 10px;
-}
-
-.firefly-mark {
-  filter: drop-shadow(0 0 4px var(--ff-firefly-glow));
-}
-
-.titlebar__name {
-  font-family: var(--ff-font-display);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--ff-text-on-sky);
-}
-
-.titlebar__nav {
-  display: flex;
-  gap: 4px;
-  padding: 4px;
-  background: var(--ff-wood-dark);
-  border: var(--ff-border) solid var(--ff-wood-edge);
-  border-radius: var(--ff-radius);
-}
-
-.titlebar__tab {
-  padding: 7px 18px;
-  border: none;
-  border-radius: var(--ff-radius-sm);
-  background: transparent;
-  color: var(--ff-text-soft);
-  font-size: 15px;
-  font-weight: 700;
-  transition: background 0.15s ease;
-}
-.titlebar__tab:hover {
-  background: rgba(255, 255, 255, 0.08);
-}
-.titlebar__tab[aria-current='page'] {
-  background: var(--ff-wood-light);
-  color: #fff4dc;
-  font-weight: 800;
 }
 
 .titlebar__controls {
   display: flex;
-  align-self: flex-start;
-  min-width: 150px;
-  justify-content: flex-end;
+  gap: 2px;
+  margin: 6px 8px 0 0;
+  padding: 3px;
+  height: fit-content;
+  /* A little glass pill, so the buttons stay readable over any sky or cloud */
+  border-radius: 14px;
+  background: rgba(20, 14, 8, 0.22);
+  backdrop-filter: blur(10px);
+  border: var(--ff-border) solid rgba(255, 255, 255, 0.12);
 }
 
 .window-btn {
-  width: 48px;
-  height: 38px;
+  width: 38px;
+  height: 28px;
   display: grid;
   place-items: center;
   border: none;
+  border-radius: 10px;
   background: transparent;
   color: var(--ff-text-on-sky);
-  transition: background 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 .window-btn:hover {
-  background: rgba(42, 26, 12, 0.14);
+  background: rgba(255, 255, 255, 0.16);
 }
 .window-btn--close:hover {
   background: var(--ff-danger);
@@ -155,9 +335,8 @@
 /* ---------- Screens ---------- */
 
 .screen {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 26px 36px 48px;
+  max-width: 1400px;
+  padding: 8px 40px 48px;
   display: flex;
   flex-direction: column;
   gap: 24px;
@@ -192,17 +371,18 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 3px dashed #7a5a36;
-  border-radius: var(--ff-radius);
-  background: rgba(122, 78, 42, 0.18);
-  color: var(--ff-firefly);
+  border: 2px dashed var(--ff-accent-soft);
+  border-radius: var(--ff-radius-lg);
+  background: var(--ff-glass);
+  backdrop-filter: var(--ff-blur);
+  color: var(--ff-accent);
   font-size: 16px;
   font-weight: 800;
   transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 .new-instance:hover {
-  background: rgba(122, 78, 42, 0.3);
-  border-color: var(--ff-gold);
+  background: var(--ff-glass-strong);
+  border-color: var(--ff-accent);
   transform: translateY(-2px);
 }
 .new-instance__icon {
@@ -211,7 +391,8 @@
   display: grid;
   place-items: center;
   border-radius: 999px;
-  background: var(--ff-wood-edge);
+  background: var(--ff-glass-strong);
+  border: var(--ff-border) solid var(--ff-glass-border);
 }
 
 .empty-note {
@@ -220,9 +401,10 @@
   align-items: center;
   gap: 20px;
   padding: 22px 26px;
-  border-radius: var(--ff-radius);
-  background: var(--ff-surface);
-  border: 2px solid rgba(122, 78, 42, 0.45);
+  border-radius: var(--ff-radius-lg);
+  background: var(--ff-glass);
+  backdrop-filter: var(--ff-blur);
+  border: var(--ff-border) solid var(--ff-glass-border);
 }
 .empty-note__title {
   font-family: var(--ff-font-display);
@@ -239,7 +421,7 @@
   margin-top: 10px;
   font-size: 14px;
   font-weight: 800;
-  color: var(--ff-moss);
+  color: var(--ff-good);
 }
 
 /* ---------- Coming soon ---------- */
@@ -255,7 +437,7 @@
   font-family: var(--ff-font-display);
   font-size: 24px;
   font-weight: 700;
-  color: var(--ff-firefly);
+  color: var(--ff-accent);
 }
 .coming-soon__text {
   margin-top: 4px;
@@ -291,32 +473,290 @@
   60% { opacity: 0.95; }
 }
 
-/* ---------- Fireflies ---------- */
 
-.fireflies {
+/* ---------- Particles (fireflies, snow, petals, bees, pollen) ---------- */
+
+.particles {
   position: absolute;
   inset: 0;
-  z-index: 3;
+  z-index: 0;
   overflow: hidden;
   pointer-events: none;
 }
-.fireflies__bug {
+
+.particles__bit {
   position: absolute;
-  border-radius: 1px;
-  background: var(--ff-firefly);
-  box-shadow: 0 0 10px 4px var(--ff-firefly-glow);
-  opacity: 0.2;
-  animation-name: firefly-float;
   animation-timing-function: ease-in-out;
   animation-iteration-count: infinite;
 }
-@keyframes firefly-float {
-  0%, 100% {
-    opacity: 0.15;
-    transform: translate(0, 0);
-  }
-  50% {
-    opacity: 1;
-    transform: translate(var(--drift-x), var(--drift-y));
-  }
+
+/* Fireflies: glowing dots that float and fade */
+.particles--fireflies .particles__bit {
+  border-radius: 1px;
+  background: var(--ff-particle);
+  box-shadow: 0 0 10px 4px var(--ff-particle-glow);
+  opacity: 0.2;
+  animation-name: float-glow;
+}
+@keyframes float-glow {
+  0%, 100% { opacity: 0.15; transform: translate(0, 0); }
+  50% { opacity: 1; transform: translate(var(--drift-x), var(--drift-y)); }
+}
+
+/* Snow: falls from the top and sways */
+.particles--snow .particles__bit {
+  border-radius: 1px;
+  background: var(--ff-particle);
+  box-shadow: 0 0 6px 1px var(--ff-particle-glow);
+  opacity: 0.85;
+  animation-name: fall;
+  animation-timing-function: linear;
+}
+@keyframes fall {
+  from { transform: translate(0, -20px); }
+  50% { transform: translate(calc(var(--drift-x) * 0.6), 50vh); }
+  to { transform: translate(var(--drift-x), 105vh); }
+}
+
+/* Petals: tumble down and to the side */
+.particles--petals .particles__bit {
+  border-radius: 60% 0 60% 0;
+  background: var(--ff-particle);
+  box-shadow: 0 0 6px var(--ff-particle-glow);
+  opacity: 0.9;
+  animation-name: tumble;
+  animation-timing-function: linear;
+}
+@keyframes tumble {
+  from { transform: translate(0, -20px) rotate(0deg); }
+  to { transform: translate(var(--drift-x), 105vh) rotate(var(--spin)); }
+}
+
+/* Pollen: tiny specks drifting slowly upwards */
+.particles--pollen .particles__bit {
+  border-radius: 50%;
+  background: var(--ff-particle);
+  box-shadow: 0 0 6px 2px var(--ff-particle-glow);
+  opacity: 0;
+  animation-name: rise;
+}
+@keyframes rise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  20% { opacity: 0.9; }
+  80% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(var(--drift-x), var(--drift-y)); }
+}
+
+/* Bees: wander around, buzzing up and down */
+.particles--bees .particles__bit {
+  animation-name: wander;
+  animation-direction: alternate;
+}
+.particles--bees .particles__bit svg {
+  display: block;
+  animation: buzz 0.18s ease-in-out infinite alternate;
+}
+@keyframes wander {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(calc(var(--drift-x) * 0.5), calc(var(--drift-y) * -0.6)); }
+  66% { transform: translate(calc(var(--drift-x) * -0.3), var(--drift-y)); }
+  100% { transform: translate(var(--drift-x), calc(var(--drift-y) * 0.3)); }
+}
+@keyframes buzz {
+  from { transform: translateY(0); }
+  to { transform: translateY(-2px); }
+}
+
+/* ---------- Themes page ---------- */
+
+.theme-grid {
+  display: grid;
+  /* Always two rows of three, whatever the window size */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1100px;
+}
+
+.theme-card {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: var(--ff-radius-lg);
+  background: var(--ff-glass);
+  backdrop-filter: var(--ff-blur);
+  color: var(--ff-text);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.theme-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--ff-glass-border-strong);
+  box-shadow: var(--ff-lift);
+}
+.theme-card[aria-pressed='true'] {
+  border-color: var(--ff-accent);
+  box-shadow: 0 0 0 2px var(--ff-accent-soft), var(--ff-lift);
+}
+
+/* A mini version of each theme's scene. It wears that theme's colours. */
+.theme-card__preview {
+  --ff-header-height: 96px;
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  background: var(--ff-bg);
+}
+
+.theme-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 16px;
+}
+
+.theme-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.theme-card__name {
+  font-family: var(--ff-font-display);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.theme-card__vibe {
+  font-size: 14px;
+  color: var(--ff-text-muted);
+}
+
+.theme-card__badge {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--ff-accent-soft);
+  border: var(--ff-border) solid var(--ff-glass-border-strong);
+  color: var(--ff-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 640px;
+  padding: 16px 20px;
+}
+.toggle-row__label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.toggle-row__title {
+  font-size: 16px;
+  font-weight: 800;
+}
+.toggle-row__hint {
+  font-size: 14px;
+  color: var(--ff-text-muted);
+}
+
+/* A simple, cosy on/off switch */
+.switch {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.25);
+  transition: background 0.2s ease;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ff-text-soft);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.switch[aria-checked='true'] {
+  background: var(--ff-accent-soft);
+  border-color: var(--ff-glass-border-strong);
+}
+.switch[aria-checked='true']::after {
+  transform: translateX(22px);
+  background: var(--ff-accent);
+}
+
+/* ---------- What's new ---------- */
+
+.news__offline {
+  color: var(--ff-text-muted);
+  opacity: 0.8;
+}
+
+.news-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-width: 760px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.news-post {
+  padding: 18px 22px 20px;
+  user-select: text;
+}
+
+.news-post__meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ff-text-muted);
+}
+
+.news-post__tag {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--ff-accent-soft);
+  border: var(--ff-border) solid var(--ff-glass-border-strong);
+  color: var(--ff-text);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.news-post__title {
+  font-size: 22px;
+  margin-bottom: 6px;
+}
+
+.news-post__body {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ff-text-soft);
+}
+.news-post__body + .news-post__body {
+  margin-top: 8px;
+}
+
+.news-post__items {
+  margin: 10px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--ff-text);
 }

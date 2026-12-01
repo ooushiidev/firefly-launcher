@@ -14,6 +14,9 @@ const firefly: FireflyApi = {
       ipcRenderer.on(IPC.windowMaximizedChanged, listener)
       return () => ipcRenderer.removeListener(IPC.windowMaximizedChanged, listener)
     }
+  },
+  news: {
+    fetch: () => ipcRenderer.invoke(IPC.newsFetch)
   }
 }
 

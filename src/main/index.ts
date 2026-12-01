@@ -1,7 +1,8 @@
-import { app, BrowserWindow, ipcMain, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
+import { app, BrowserWindow, ipcMain, net, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { IPC } from '../shared/ipc'
+import { cleanFeed, NEWS_URL, type NewsFeed } from '../shared/news'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -76,6 +77,25 @@ function fromMainWindow(event: IpcMainEvent | IpcMainInvokeEvent): boolean {
   return mainWindow !== null && event.sender === mainWindow.webContents
 }
 
+/**
+ * Fetches the "What's new" posts from GitHub. Only ever this one fixed address,
+ * with a short time limit, and the result is checked before the screens see it.
+ */
+async function fetchNews(): Promise<NewsFeed | null> {
+  try {
+    const response = await net.fetch(NEWS_URL, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000)
+    })
+    if (!response.ok) return null
+    const text = await response.text()
+    if (text.length > 512 * 1024) return null // far bigger than any real news file
+    return cleanFeed(JSON.parse(text))
+  } catch {
+    return null // offline, GitHub down, or a typo in news.json: just show the saved posts
+  }
+}
+
 function registerIpc(): void {
   ipcMain.on(IPC.windowMinimize, (event) => {
     if (fromMainWindow(event)) mainWindow?.minimize()
@@ -93,6 +113,10 @@ function registerIpc(): void {
 
   ipcMain.handle(IPC.windowIsMaximized, (event) => {
     return fromMainWindow(event) ? (mainWindow?.isMaximized() ?? false) : false
+  })
+
+  ipcMain.handle(IPC.newsFetch, (event) => {
+    return fromMainWindow(event) ? fetchNews() : null
   })
 }
 

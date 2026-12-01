@@ -41,7 +41,7 @@ p {
 }
 
 :focus-visible {
-  outline: 3px solid var(--ff-gold);
+  outline: 3px solid var(--ff-accent);
   outline-offset: 3px;
 }
 
@@ -53,22 +53,31 @@ p {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--ff-wood-dark);
+  background: var(--ff-glass-strong);
   border: 3px solid var(--ff-bg);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ff-wood);
+  background: var(--ff-accent-soft);
 }
 
-/* Wood grain used on cards and panels */
+/* Frosted wood: a see-through wooden panel with a faint grain */
 .wood {
   background:
-    repeating-linear-gradient(0deg, transparent 0 9px, var(--ff-wood-grain) 9px 11px),
-    var(--ff-wood);
-  border: var(--ff-border) solid var(--ff-wood-edge);
-  border-radius: var(--ff-radius);
+    repeating-linear-gradient(0deg, transparent 0 11px, var(--ff-wood-grain) 11px 13px),
+    var(--ff-glass-strong);
+  backdrop-filter: var(--ff-blur);
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: var(--ff-radius-lg);
   box-shadow: var(--ff-lift);
+}
+
+/* Plain frosted glass */
+.glass {
+  background: var(--ff-glass);
+  backdrop-filter: var(--ff-blur);
+  border: var(--ff-border) solid var(--ff-glass-border);
+  border-radius: var(--ff-radius-lg);
 }
 
 /* People who turn off animations in Windows get a calm Firefly */

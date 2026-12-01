@@ -1,44 +1,62 @@
 /*
  * ✨ Firefly's look lives here ✨
  *
- * Every colour, font, corner and shadow the app uses comes from these variables.
- * To change the look, change it here. Future themes (Cabin, Midnight, Blossom...)
- * will each be another block like this with its own data-theme name.
+ * The top block is shared by every theme: fonts, corners, sizes.
+ * Below it, each theme is one block of colours with its own data-theme name.
+ * To tweak a theme, change its numbers and save: Firefly updates live.
  *
- * Current: "Autumn Forest Den", a placeholder until the final look is decided.
+ * Glass colours are rgba(red, green, blue, see-through-ness):
+ * the last number goes from 0 (invisible) to 1 (solid).
  */
 
+/* ===================== Shared by every theme ===================== */
+:root {
+  /* Type */
+  --ff-font-display: 'Pixelify Sans', 'Consolas', monospace;
+  --ff-font-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+
+  /* Shape: soft and rounded */
+  --ff-radius-sm: 12px;
+  --ff-radius: 18px;
+  --ff-radius-lg: 24px;
+  --ff-border: 1px;
+  --ff-lift: 0 12px 32px rgba(10, 6, 2, 0.35);
+  --ff-blur: blur(18px) saturate(1.25);
+
+  /* Sizes */
+  --ff-sidebar-width: 236px;
+  --ff-sidebar-gap: 10px; /* space around the floating sidebar */
+  --ff-titlebar-height: 40px;
+  --ff-header-height: 160px; /* the scene tile is 4x as wide as this */
+
+  /* Always the same */
+  --ff-danger: #c8473a;
+  --ff-text-on-sky: #fffaf0; /* window buttons, on their glass pill */
+  --ff-wood-grain: rgba(0, 0, 0, 0.08);
+}
+
+/* ===================== 🍂 Autumn ===================== */
 :root,
 [data-theme='autumn'] {
-  /* Ground and surfaces */
   --ff-bg: #241f14;
-  --ff-bg-deep: #1b170f;
-  --ff-surface: #2f2718;
-
-  /* Wood (cards, nav, panels) */
-  --ff-wood: #7a4e2a;
-  --ff-wood-light: #8a5a30;
-  --ff-wood-dark: #5a3820;
-  --ff-wood-edge: #3e2512;
-  --ff-wood-shadow: #2e1c0e;
-  --ff-wood-grain: rgba(0, 0, 0, 0.08);
-
-  /* Text */
   --ff-text: #fbefd5;
   --ff-text-soft: #f1ddb4;
   --ff-text-muted: #d4bf94;
-  --ff-text-on-sky: #2a1a0c;
+  --ff-accent: #ffd36b;
+  --ff-accent-soft: rgba(255, 211, 107, 0.3);
+  --ff-good: #c8db9a;
 
-  /* Accents */
-  --ff-ember: #b4481a;
-  --ff-ember-edge: #7a2e10;
-  --ff-gold: #ffd36b;
-  --ff-firefly: #ffe08a;
-  --ff-firefly-glow: rgba(255, 214, 110, 0.6);
-  --ff-moss: #c8db9a;
-  --ff-danger: #c8473a;
+  --ff-glass: rgba(70, 46, 26, 0.42);
+  --ff-glass-strong: rgba(122, 78, 42, 0.55);
+  --ff-glass-soft: rgba(255, 236, 200, 0.05);
+  --ff-glass-border: rgba(255, 226, 180, 0.14);
+  --ff-glass-border-strong: rgba(255, 211, 107, 0.35);
+  --ff-sidebar-bg: rgba(46, 30, 16, 0.55);
 
-  /* The pixel forest at the top */
+  --ff-glow-1: rgba(240, 150, 70, 0.16);
+  --ff-glow-2: rgba(141, 170, 78, 0.1);
+  --ff-glow-3: rgba(180, 72, 26, 0.12);
+
   --ff-sky-1: #f4c46a;
   --ff-sky-2: #f0a85a;
   --ff-sky-3: #e08a4e;
@@ -47,18 +65,182 @@
   --ff-tree-mid: #6e6a33;
   --ff-tree-near: #33391c;
 
-  /* Type */
-  --ff-font-display: 'Pixelify Sans', 'Consolas', monospace;
-  --ff-font-body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --ff-particle: #ffe08a;
+  --ff-particle-glow: rgba(255, 214, 110, 0.6);
+}
 
-  /* Shape */
-  --ff-radius-sm: 8px;
-  --ff-radius: 12px;
-  --ff-radius-lg: 16px;
-  --ff-border: 3px;
-  --ff-lift: 0 8px 0 var(--ff-wood-shadow);
+/* ===================== 🌙 Midnight ===================== */
+[data-theme='midnight'] {
+  --ff-bg: #12162a;
+  --ff-text: #eef0ff;
+  --ff-text-soft: #d3d8f5;
+  --ff-text-muted: #a9b3d6;
+  --ff-accent: #ffe39a;
+  --ff-accent-soft: rgba(255, 227, 154, 0.28);
+  --ff-good: #a8e0c4;
 
-  /* Layout */
-  --ff-titlebar-height: 52px;
-  --ff-header-height: 190px;
+  --ff-glass: rgba(40, 50, 92, 0.42);
+  --ff-glass-strong: rgba(72, 86, 150, 0.5);
+  --ff-glass-soft: rgba(220, 226, 255, 0.05);
+  --ff-glass-border: rgba(200, 210, 255, 0.14);
+  --ff-glass-border-strong: rgba(255, 227, 154, 0.35);
+  --ff-sidebar-bg: rgba(20, 26, 52, 0.6);
+
+  --ff-glow-1: rgba(110, 120, 230, 0.16);
+  --ff-glow-2: rgba(255, 220, 140, 0.07);
+  --ff-glow-3: rgba(80, 60, 160, 0.14);
+
+  --ff-sky-1: #0c1130;
+  --ff-sky-2: #151d4a;
+  --ff-sky-3: #222d68;
+  --ff-sun: #f4f0d6; /* the moon */
+  --ff-moon-crater: #d9d3b4;
+  --ff-star: #fff8d8;
+  --ff-tree-far: #2f3b72;
+  --ff-tree-mid: #1d2752;
+  --ff-tree-near: #0f162f;
+
+  --ff-particle: #ffe9a0;
+  --ff-particle-glow: rgba(255, 225, 130, 0.75);
+}
+
+/* ===================== 🌸 Blossom ===================== */
+[data-theme='blossom'] {
+  --ff-bg: #261821;
+  --ff-text: #ffeff4;
+  --ff-text-soft: #f7d6e2;
+  --ff-text-muted: #d9b3c3;
+  --ff-accent: #ffb8cf;
+  --ff-accent-soft: rgba(255, 184, 207, 0.3);
+  --ff-good: #c9e6b0;
+
+  --ff-glass: rgba(96, 50, 74, 0.42);
+  --ff-glass-strong: rgba(160, 84, 118, 0.5);
+  --ff-glass-soft: rgba(255, 220, 232, 0.05);
+  --ff-glass-border: rgba(255, 210, 226, 0.16);
+  --ff-glass-border-strong: rgba(255, 184, 207, 0.4);
+  --ff-sidebar-bg: rgba(52, 28, 42, 0.58);
+
+  --ff-glow-1: rgba(255, 150, 190, 0.16);
+  --ff-glow-2: rgba(255, 220, 180, 0.08);
+  --ff-glow-3: rgba(190, 80, 130, 0.13);
+
+  --ff-sky-1: #ffd9e3;
+  --ff-sky-2: #f8b6c9;
+  --ff-sky-3: #ec94b2;
+  --ff-sun: #fff2e8;
+  --ff-tree-far: #e7a6bf;
+  --ff-tree-mid: #d97aa0;
+  --ff-tree-near: #9a4068;
+  --ff-trunk: #4a2433;
+
+  --ff-particle: #ffc4d8;
+  --ff-particle-glow: rgba(255, 180, 205, 0.35);
+}
+
+/* ===================== ❄️ Winter ===================== */
+[data-theme='winter'] {
+  --ff-bg: #162029;
+  --ff-text: #f2f8ff;
+  --ff-text-soft: #d8e6f3;
+  --ff-text-muted: #b2c5d8;
+  --ff-accent: #bfe3ff;
+  --ff-accent-soft: rgba(191, 227, 255, 0.3);
+  --ff-good: #b8e8cf;
+
+  --ff-glass: rgba(56, 78, 100, 0.42);
+  --ff-glass-strong: rgba(104, 136, 168, 0.48);
+  --ff-glass-soft: rgba(230, 242, 255, 0.05);
+  --ff-glass-border: rgba(220, 236, 255, 0.16);
+  --ff-glass-border-strong: rgba(191, 227, 255, 0.4);
+  --ff-sidebar-bg: rgba(26, 38, 50, 0.58);
+
+  --ff-glow-1: rgba(160, 205, 255, 0.14);
+  --ff-glow-2: rgba(255, 255, 255, 0.06);
+  --ff-glow-3: rgba(90, 140, 200, 0.12);
+
+  --ff-sky-1: #d3e5f3;
+  --ff-sky-2: #b7d2e9;
+  --ff-sky-3: #9cbedc;
+  --ff-sun: #ffffff;
+  --ff-tree-far: #9fb5ca;
+  --ff-tree-mid: #5d7a92;
+  --ff-tree-near: #2d4457;
+  --ff-snow: #f4faff;
+
+  --ff-particle: #ffffff;
+  --ff-particle-glow: rgba(255, 255, 255, 0.35);
+}
+
+/* ===================== 🐝 Bees ===================== */
+[data-theme='bees'] {
+  --ff-bg: #231a0b;
+  --ff-text: #fff6dd;
+  --ff-text-soft: #f7e3b0;
+  --ff-text-muted: #e0c98c;
+  --ff-accent: #ffc928;
+  --ff-accent-soft: rgba(255, 201, 40, 0.3);
+  --ff-good: #cfe39a;
+
+  --ff-glass: rgba(104, 70, 18, 0.42);
+  --ff-glass-strong: rgba(186, 128, 28, 0.46);
+  --ff-glass-soft: rgba(255, 236, 180, 0.05);
+  --ff-glass-border: rgba(255, 220, 140, 0.16);
+  --ff-glass-border-strong: rgba(255, 201, 40, 0.42);
+  --ff-sidebar-bg: rgba(48, 32, 8, 0.58);
+
+  --ff-glow-1: rgba(255, 190, 40, 0.16);
+  --ff-glow-2: rgba(150, 180, 60, 0.1);
+  --ff-glow-3: rgba(220, 130, 20, 0.12);
+
+  --ff-sky-1: #ffe89c;
+  --ff-sky-2: #ffd36b;
+  --ff-sky-3: #f5b942;
+  --ff-sun: #fff8d8;
+  --ff-tree-far: #c9a84a;
+  --ff-tree-mid: #7e8e33;
+  --ff-tree-near: #3e4a1c;
+  --ff-petal: #ffc928;
+  --ff-centre: #6b3e12;
+  --ff-stem: #4f7a2a;
+
+  --ff-particle: #ffc928;
+  --ff-particle-glow: rgba(255, 201, 40, 0.25);
+}
+
+/* ===================== 🌼 Meadow ===================== */
+[data-theme='meadow'] {
+  --ff-bg: #17211a;
+  --ff-text: #f2fbea;
+  --ff-text-soft: #dbefcc;
+  --ff-text-muted: #b9d3ac;
+  --ff-accent: #ffe680;
+  --ff-accent-soft: rgba(255, 230, 128, 0.3);
+  --ff-good: #c8f0a8;
+
+  --ff-glass: rgba(48, 80, 52, 0.42);
+  --ff-glass-strong: rgba(88, 138, 80, 0.46);
+  --ff-glass-soft: rgba(230, 255, 220, 0.05);
+  --ff-glass-border: rgba(220, 255, 210, 0.15);
+  --ff-glass-border-strong: rgba(255, 230, 128, 0.4);
+  --ff-sidebar-bg: rgba(22, 38, 26, 0.58);
+
+  --ff-glow-1: rgba(160, 220, 120, 0.14);
+  --ff-glow-2: rgba(255, 230, 128, 0.08);
+  --ff-glow-3: rgba(255, 143, 177, 0.08);
+
+  --ff-sky-1: #cdebf7;
+  --ff-sky-2: #b4dff2;
+  --ff-sky-3: #e6f3d3;
+  --ff-sun: #fff6c8;
+  --ff-tree-far: #a8d08d;
+  --ff-tree-mid: #6daf5a;
+  --ff-tree-near: #3c7a39;
+  --ff-trunk: #4b3a22;
+  --ff-flower-a: #ff8fb1;
+  --ff-flower-b: #ffe066;
+  --ff-flower-c: #ffffff;
+
+  --ff-particle: #fff6c8;
+  --ff-particle-glow: rgba(255, 246, 200, 0.45);
 }
