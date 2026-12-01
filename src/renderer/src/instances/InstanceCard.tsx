@@ -14,12 +14,14 @@ export function InstanceCard({
   instance,
   status,
   onPlay,
+  onSettings,
   onDuplicate,
   onDelete
 }: {
   instance: Instance
   status: GameStatus
   onPlay: () => void
+  onSettings: () => void
   onDuplicate: () => void
   onDelete: () => void
 }): React.JSX.Element {
@@ -77,6 +79,7 @@ export function InstanceCard({
           <CardMenu
             name={instance.name}
             disabled={mine && anyBusy}
+            onSettings={onSettings}
             onOpenFolder={() => window.firefly.instances.openFolder(instance.id)}
             onDuplicate={onDuplicate}
             onDelete={onDelete}
@@ -90,12 +93,14 @@ export function InstanceCard({
 function CardMenu({
   name,
   disabled,
+  onSettings,
   onOpenFolder,
   onDuplicate,
   onDelete
 }: {
   name: string
   disabled: boolean
+  onSettings: () => void
   onOpenFolder: () => void
   onDuplicate: () => void
   onDelete: () => void
@@ -139,6 +144,9 @@ function CardMenu({
       </button>
       {open && (
         <div className="card-menu__list" role="menu">
+          <button type="button" role="menuitem" onClick={pick(onSettings)}>
+            Settings
+          </button>
           <button type="button" role="menuitem" onClick={pick(onOpenFolder)}>
             Open folder
           </button>

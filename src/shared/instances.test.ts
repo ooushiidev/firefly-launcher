@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import {
+  cleanInstancePatch,
   cleanNewInstance,
+  formatMemory,
+  formatPlaytime,
+  isDowngrade,
+  memoryRange,
   cleanSavedInstance,
   isBeforeExtras,
   isValidId,
@@ -100,5 +105,53 @@ describe('sortInstances', () => {
     })
     const sorted = sortInstances([make('old', 1), make('played', 2, 50), make('new', 3)])
     expect(sorted.map((i) => i.id)).toEqual(['played', 'new', 'old'])
+  })
+})
+
+describe('cleanInstancePatch', () => {
+  it('keeps good changes and drops nothing else', () => {
+    expect(cleanInstancePatch({ name: ' New name ', memoryMb: 4096 })).toEqual({
+      name: 'New name',
+      memoryMb: 4096
+    })
+    expect(cleanInstancePatch({ memoryMb: null })).toEqual({ memoryMb: null })
+  })
+  it('rejects bad changes', () => {
+    expect(cleanInstancePatch({ name: '   ' })).toBeNull()
+    expect(cleanInstancePatch({ memoryMb: 100 })).toBeNull()
+    expect(cleanInstancePatch({ icon: 'bomb' })).toBeNull()
+    expect(cleanInstancePatch({ version: '../x' })).toBeNull()
+    expect(cleanInstancePatch({})).toBeNull()
+  })
+})
+
+describe('memoryRange', () => {
+  it('leaves room for Windows', () => {
+    expect(memoryRange(16 * 1024)).toEqual({ min: 1024, max: 14 * 1024 })
+    expect(memoryRange(4 * 1024)).toEqual({ min: 1024, max: 2048 })
+  })
+})
+
+describe('formatPlaytime', () => {
+  it('reads nicely', () => {
+    expect(formatPlaytime(undefined)).toBe('Not played yet')
+    expect(formatPlaytime(30_000)).toBe('Less than a minute')
+    expect(formatPlaytime(42 * 60_000)).toBe('42m')
+    expect(formatPlaytime(200 * 60_000)).toBe('3h 20m')
+  })
+})
+
+describe('formatMemory', () => {
+  it('reads nicely', () => {
+    expect(formatMemory(4096)).toBe('4 GB')
+    expect(formatMemory(2560)).toBe('2.5 GB')
+  })
+})
+
+describe('isDowngrade', () => {
+  const v = (releaseTime: string) => ({ id: 'x', type: 'release' as const, releaseTime })
+  it('spots going back to an older version', () => {
+    expect(isDowngrade(v('2026-01-01T00:00:00Z'), v('2024-01-01T00:00:00Z'))).toBe(true)
+    expect(isDowngrade(v('2024-01-01T00:00:00Z'), v('2026-01-01T00:00:00Z'))).toBe(false)
   })
 })

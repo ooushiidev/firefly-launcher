@@ -15,7 +15,15 @@ import { mkdir } from 'fs/promises'
 import { fireflyPaths } from './game/paths'
 import { GameSession } from './game/session'
 import { listGameVersions } from './game/versions'
+import { totalmem } from 'os'
+import { defaultMemoryMb } from './game/helpers'
 import {
+  addPlaytime,
+  backupWorlds,
+  instanceSize,
+  isSubfolder,
+  openInstanceSubfolder,
+  updateInstance,
   adoptTestLaunch,
   createInstance,
   deleteInstance,
@@ -25,7 +33,7 @@ import {
   markPlayed,
   openInstanceFolder
 } from './instances/store'
-import { cleanNewInstance, isValidId } from '../shared/instances'
+import { cleanInstancePatch, cleanNewInstance, isValidId } from '../shared/instances'
 import { isBusy } from '../shared/game'
 
 let mainWindow: BrowserWindow | null = null
@@ -45,7 +53,8 @@ const game = new GameSession({
   onLog: (lines) => mainWindow?.webContents.send(IPC.gameLog, lines),
   hideWindow: () => mainWindow?.hide(),
   showWindow: showMainWindow,
-  onLaunched: (id) => void markPlayed(id).catch(() => undefined)
+  onLaunched: (id) => void markPlayed(id).catch(() => undefined),
+  onExited: (id, ms) => void addPlaytime(id, ms).catch(() => undefined)
 })
 
 /** True if this instance is being set up or played right now (so it mustn't be moved or deleted). */
@@ -196,6 +205,38 @@ function registerIpc(): void {
 
   ipcMain.on(IPC.instancesOpenFolder, (event, id: unknown) => {
     if (fromMainWindow(event) && isValidId(id)) void openInstanceFolder(id)
+  })
+
+  ipcMain.handle(IPC.instancesUpdate, (event, id: unknown, raw: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id)) throw new Error('Not allowed')
+    const patch = cleanInstancePatch(raw)
+    if (!patch) throw new Error('Those changes look wrong')
+    if (patch.version && inUse(id)) throw new Error('Close the game before changing version')
+    return updateInstance(id, patch)
+  })
+
+  ipcMain.handle(IPC.instancesBackupWorlds, (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id)) throw new Error('Not allowed')
+    if (inUse(id)) throw new Error('Close the game before backing up')
+    return backupWorlds(id)
+  })
+
+  ipcMain.handle(IPC.instancesSize, (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id)) return 0
+    return instanceSize(id)
+  })
+
+  ipcMain.on(IPC.instancesOpenSubfolder, (event, id: unknown, folder: unknown) => {
+    if (fromMainWindow(event) && isValidId(id) && isSubfolder(folder)) {
+      void openInstanceSubfolder(id, folder)
+    }
+  })
+
+  ipcMain.handle(IPC.systemMemory, (event) => {
+    const total = totalmem()
+    return fromMainWindow(event)
+      ? { totalMb: Math.floor(total / 1024 / 1024), autoMb: defaultMemoryMb(total) }
+      : { totalMb: 0, autoMb: 0 }
   })
 
   ipcMain.handle(IPC.versionsList, (event) => (fromMainWindow(event) ? listGameVersions() : []))

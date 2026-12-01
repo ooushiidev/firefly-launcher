@@ -27,6 +27,8 @@ export interface SessionHooks {
   showWindow: () => void
   /** Called once the game has actually started, so "last played" can be updated. */
   onLaunched: (instanceId: string) => void
+  /** Called when the game closes, with how long it was open (for playtime). */
+  onExited: (instanceId: string, playedMs: number) => void
 }
 
 /**
@@ -149,6 +151,7 @@ export class GameSession {
 
     let finished = false
     let hidden = false
+    const startedAt = Date.now()
     const markRunning = (): void => {
       if (finished || this.status.stage !== 'launching') return
       this.setStatus({ ...base, stage: 'running' })
@@ -163,6 +166,7 @@ export class GameSession {
       if (finished) return
       finished = true
       clearTimeout(fallback)
+      if (base.instanceId) this.hooks.onExited(base.instanceId, Date.now() - startedAt)
       out.flush()
       err.flush()
       this.hooks.showWindow()

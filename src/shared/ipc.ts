@@ -1,5 +1,5 @@
 import type { GameStatus } from './game'
-import type { GameVersion, Instance, NewInstance } from './instances'
+import type { GameVersion, Instance, InstancePatch, NewInstance } from './instances'
 import type { NewsFeed } from './news'
 
 // Channel names shared by the main process and the preload bridge.
@@ -22,6 +22,11 @@ export const IPC = {
   instancesDuplicate: 'instances:duplicate',
   instancesDelete: 'instances:delete',
   instancesOpenFolder: 'instances:open-folder',
+  instancesUpdate: 'instances:update',
+  instancesBackupWorlds: 'instances:backup-worlds',
+  instancesSize: 'instances:size',
+  instancesOpenSubfolder: 'instances:open-subfolder',
+  systemMemory: 'system:memory',
   versionsList: 'versions:list'
 } as const
 
@@ -60,6 +65,16 @@ export interface FireflyApi {
     /** Sends it to the Recycle Bin. */
     remove: (id: string) => Promise<void>
     openFolder: (id: string) => void
+    update: (id: string, patch: InstancePatch) => Promise<Instance>
+    /** Copies the worlds into a backups folder. Returns where, or null if there were no worlds. */
+    backupWorlds: (id: string) => Promise<string | null>
+    /** Size on disk in bytes. */
+    size: (id: string) => Promise<number>
+    openSubfolder: (id: string, folder: 'mods' | 'resourcepacks' | 'screenshots') => void
+  }
+  system: {
+    /** The PC's memory, and what Firefly picks for "Auto", in MB. */
+    memory: () => Promise<{ totalMb: number; autoMb: number }>
   }
   versions: {
     /** Every Minecraft version from Mojang, newest first. Throws if Mojang can't be reached. */

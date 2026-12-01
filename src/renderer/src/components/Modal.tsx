@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 
 /**
  * A cosy pop-up over the page. Escape or clicking outside closes it, and keyboard focus
@@ -33,7 +34,8 @@ export function Modal({
     }
   }, [onClose])
 
-  return (
+  // Rendered at the top of the page so it always sits above the sidebar and title bar.
+  return createPortal(
     <div
       className="modal-backdrop"
       onMouseDown={(e) => {
@@ -63,6 +65,7 @@ export function Modal({
         </div>
         {children}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }

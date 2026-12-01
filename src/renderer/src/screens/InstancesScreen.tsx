@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { isBusy } from '../../../shared/game'
 import type { Instance } from '../../../shared/instances'
 import { Campfire, PlusIcon } from '../components/PixelIcons'
 import { GameActivity } from '../game/GameActivity'
 import { useGame } from '../game/useGame'
 import { DeleteDialog } from '../instances/DeleteDialog'
 import { InstanceCard } from '../instances/InstanceCard'
+import { InstanceSettingsDialog } from '../instances/InstanceSettingsDialog'
 import { NewInstanceDialog } from '../instances/NewInstanceDialog'
 import { useInstances } from '../instances/useInstances'
 
@@ -13,6 +15,7 @@ export function InstancesScreen(): React.JSX.Element {
   const { status, log, launch } = useGame()
   const [creating, setCreating] = useState(false)
   const [deleting, setDeleting] = useState<Instance | null>(null)
+  const [settingsFor, setSettingsFor] = useState<Instance | null>(null)
   const [toast, setToast] = useState<string | null>(null)
 
   // Little notes ("Deleted", "Duplicated") fade away by themselves.
@@ -33,6 +36,15 @@ export function InstancesScreen(): React.JSX.Element {
   }
 
   const active = instances?.find((i) => i.id === status.instanceId)
+
+  const onSettingsSaved = useCallback(
+    (updated: Instance, message: string) => {
+      setSettingsFor(updated)
+      setToast(message)
+      void refresh()
+    },
+    [refresh]
+  )
 
   return (
     <section className="screen" aria-labelledby="instances-title">
@@ -55,6 +67,7 @@ export function InstancesScreen(): React.JSX.Element {
             instance={instance}
             status={status}
             onPlay={() => launch(instance.id)}
+            onSettings={() => setSettingsFor(instance)}
             onDuplicate={() => void duplicate(instance)}
             onDelete={() => setDeleting(instance)}
           />
@@ -88,6 +101,15 @@ export function InstancesScreen(): React.JSX.Element {
             setToast(`“${instance.name}” is ready. Press Play when you are!`)
             void refresh()
           }}
+        />
+      )}
+
+      {settingsFor && (
+        <InstanceSettingsDialog
+          instance={settingsFor}
+          locked={status.instanceId === settingsFor.id && isBusy(status.stage)}
+          onClose={() => setSettingsFor(null)}
+          onSaved={onSettingsSaved}
         />
       )}
 

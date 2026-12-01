@@ -1,6 +1,6 @@
 import { shell } from 'electron'
 import { existsSync } from 'fs'
-import { cp, mkdir, readdir, readFile, rename, stat, writeFile } from 'fs/promises'
+import { cp, lstat, mkdir, readdir, readFile, rename, stat, writeFile } from 'fs/promises'
 import { join } from 'path'
 import {
   cleanSavedInstance,
@@ -9,6 +9,7 @@ import {
   sortInstances,
   uniqueId,
   type Instance,
+  type InstancePatch,
   type NewInstance
 } from '../../shared/instances'
 import { fireflyPaths } from '../game/paths'
@@ -101,6 +102,75 @@ export async function openInstanceFolder(id: string): Promise<void> {
   const folder = instanceFolder(id)
   await mkdir(folder, { recursive: true })
   await shell.openPath(folder)
+}
+
+/** Saves changes from the settings pop-up. The folder name never changes, only what's shown. */
+export async function updateInstance(id: string, patch: InstancePatch): Promise<Instance> {
+  const instance = await getInstance(id)
+  if (!instance) throw new Error('That instance no longer exists')
+  const { memoryMb, ...rest } = patch
+  const updated: Instance = { ...instance, ...rest }
+  if (memoryMb === null) delete updated.memoryMb
+  else if (memoryMb !== undefined) updated.memoryMb = memoryMb
+  await save(updated)
+  return updated
+}
+
+/** Adds a finished session to the instance's playtime. */
+export async function addPlaytime(id: string, ms: number): Promise<void> {
+  const instance = await getInstance(id)
+  if (instance && ms > 0) await save({ ...instance, playtimeMs: (instance.playtimeMs ?? 0) + ms })
+}
+
+const SUBFOLDERS = ['mods', 'resourcepacks', 'screenshots', 'saves', 'shaderpacks'] as const
+export type Subfolder = (typeof SUBFOLDERS)[number]
+export function isSubfolder(value: unknown): value is Subfolder {
+  return SUBFOLDERS.some((s) => s === value)
+}
+
+/** Opens e.g. the instance's mods folder, making it first if it isn't there yet. */
+export async function openInstanceSubfolder(id: string, sub: Subfolder): Promise<void> {
+  const folder = join(instanceFolder(id), sub)
+  await mkdir(folder, { recursive: true })
+  await shell.openPath(folder)
+}
+
+/**
+ * Copies every world into backups\<date and time>\saves inside the instance.
+ * Returns the backup folder's name, or null if there were no worlds to back up.
+ */
+export async function backupWorlds(id: string): Promise<string | null> {
+  const saves = join(instanceFolder(id), 'saves')
+  if (!existsSync(saves) || (await readdir(saves)).length === 0) return null
+  const stamp = new Date().toISOString().slice(0, 16).replace('T', '_').replace(':', '-')
+  const name = uniqueId(
+    stamp,
+    new Set(await readdir(join(instanceFolder(id), 'backups')).catch(() => []))
+  )
+  await cp(saves, join(instanceFolder(id), 'backups', name, 'saves'), { recursive: true })
+  return `backups\\${name}`
+}
+
+/** How much space the instance takes up (worlds, mods, etc.), in bytes. */
+export async function instanceSize(id: string): Promise<number> {
+  let total = 0
+  const walk = async (folder: string): Promise<void> => {
+    let entries: string[]
+    try {
+      entries = await readdir(folder)
+    } catch {
+      return
+    }
+    for (const entry of entries) {
+      const path = join(folder, entry)
+      const info = await lstat(path).catch(() => null)
+      if (!info || info.isSymbolicLink()) continue
+      if (info.isDirectory()) await walk(path)
+      else total += info.size
+    }
+  }
+  await walk(instanceFolder(id))
+  return total
 }
 
 export async function markPlayed(id: string): Promise<void> {

@@ -35,7 +35,14 @@ const firefly: FireflyApi = {
     create: (input) => ipcRenderer.invoke(IPC.instancesCreate, input),
     duplicate: (id) => ipcRenderer.invoke(IPC.instancesDuplicate, id),
     remove: (id) => ipcRenderer.invoke(IPC.instancesDelete, id),
-    openFolder: (id) => ipcRenderer.send(IPC.instancesOpenFolder, id)
+    openFolder: (id) => ipcRenderer.send(IPC.instancesOpenFolder, id),
+    update: (id, patch) => ipcRenderer.invoke(IPC.instancesUpdate, id, patch),
+    backupWorlds: (id) => ipcRenderer.invoke(IPC.instancesBackupWorlds, id),
+    size: (id) => ipcRenderer.invoke(IPC.instancesSize, id),
+    openSubfolder: (id, folder) => ipcRenderer.send(IPC.instancesOpenSubfolder, id, folder)
+  },
+  system: {
+    memory: () => ipcRenderer.invoke(IPC.systemMemory)
   },
   versions: {
     list: () => ipcRenderer.invoke(IPC.versionsList)

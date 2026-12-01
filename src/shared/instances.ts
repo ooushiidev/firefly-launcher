@@ -26,6 +26,8 @@ export interface Instance {
   lastPlayed?: number
   /** Leave empty to let Firefly pick a sensible amount */
   memoryMb?: number
+  /** Total time played, counted since 1 Dec 2026 */
+  playtimeMs?: number
 }
 
 export interface NewInstance {
@@ -124,7 +126,8 @@ export function cleanSavedInstance(id: string, raw: unknown): Instance | null {
     loader: LOADERS.find((l) => l === r.loader) ?? 'vanilla',
     createdAt: number(r.createdAt) ?? Date.now(),
     lastPlayed: number(r.lastPlayed),
-    memoryMb: number(r.memoryMb)
+    memoryMb: number(r.memoryMb),
+    playtimeMs: number(r.playtimeMs)
   }
 }
 
@@ -133,4 +136,75 @@ export function sortInstances(list: Instance[]): Instance[] {
   return [...list].sort(
     (a, b) => (b.lastPlayed ?? 0) - (a.lastPlayed ?? 0) || b.createdAt - a.createdAt
   )
+}
+
+/** Changes from the settings pop-up. memoryMb: null means "back to Auto". */
+export interface InstancePatch {
+  name?: string
+  icon?: InstanceIcon
+  version?: string
+  memoryMb?: number | null
+}
+
+export const MIN_MEMORY_MB = 1024
+export const MEMORY_STEP_MB = 512
+
+/** Checks a settings change before anything gets saved. Unknown or bad fields are dropped. */
+export function cleanInstancePatch(raw: unknown): InstancePatch | null {
+  if (!raw || typeof raw !== 'object') return null
+  const r = raw as Record<string, unknown>
+  const patch: InstancePatch = {}
+  if ('name' in r) {
+    const name = cleanName(r.name)
+    if (!name) return null
+    patch.name = name
+  }
+  if ('icon' in r) {
+    const icon = INSTANCE_ICONS.find((i) => i === r.icon)
+    if (!icon) return null
+    patch.icon = icon
+  }
+  if ('version' in r) {
+    if (typeof r.version !== 'string' || !/^[\w.\- ]{1,64}$/.test(r.version)) return null
+    patch.version = r.version
+  }
+  if ('memoryMb' in r) {
+    if (r.memoryMb === null) patch.memoryMb = null
+    else if (
+      typeof r.memoryMb === 'number' &&
+      Number.isInteger(r.memoryMb) &&
+      r.memoryMb >= MIN_MEMORY_MB &&
+      r.memoryMb <= 64 * 1024
+    )
+      patch.memoryMb = r.memoryMb
+    else return null
+  }
+  return Object.keys(patch).length ? patch : null
+}
+
+/** How far the RAM slider goes: from 1 GB up to the PC's memory minus 2 GB for Windows. */
+export function memoryRange(totalMb: number): { min: number; max: number } {
+  const spare = Math.floor((totalMb - 2048) / MEMORY_STEP_MB) * MEMORY_STEP_MB
+  return { min: MIN_MEMORY_MB, max: Math.min(32 * 1024, Math.max(2048, spare)) }
+}
+
+/** "3h 20m", "42m", "Less than a minute", or "Not played yet". */
+export function formatPlaytime(ms: number | undefined): string {
+  if (!ms || ms <= 0) return 'Not played yet'
+  const minutes = Math.floor(ms / 60_000)
+  if (minutes < 1) return 'Less than a minute'
+  const hours = Math.floor(minutes / 60)
+  return hours ? `${hours}h ${minutes % 60}m` : `${minutes}m`
+}
+
+/** "512 MB", "3 GB", "2.5 GB": for RAM. */
+export function formatMemory(mb: number): string {
+  if (mb < 1024) return `${mb} MB`
+  const gb = mb / 1024
+  return `${Number.isInteger(gb) ? gb : gb.toFixed(1)} GB`
+}
+
+/** True when moving from one version to an older one (worlds might not open). */
+export function isDowngrade(from: GameVersion, to: GameVersion): boolean {
+  return Date.parse(to.releaseTime) < Date.parse(from.releaseTime)
 }
