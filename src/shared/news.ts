@@ -51,7 +51,10 @@ export function cleanFeed(raw: unknown): NewsFeed | null {
       tag: text(post.tag, 30),
       body: text(post.body),
       items: Array.isArray(post.items)
-        ? post.items.map((i) => text(i, 300)).filter((i): i is string => Boolean(i)).slice(0, 20)
+        ? post.items
+            .map((i) => text(i, 300))
+            .filter((i): i is string => Boolean(i))
+            .slice(0, 20)
         : undefined
     })
   }

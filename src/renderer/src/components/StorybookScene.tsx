@@ -80,15 +80,33 @@ function Cumulus({
   return (
     <g>
       {puffs.map((p, i) => (
-        <circle key={`s${i}`} cx={p.x - p.r * 0.1} cy={p.y + p.r * 0.25} r={p.r} fill={colours.shadow} />
+        <circle
+          key={`s${i}`}
+          cx={p.x - p.r * 0.1}
+          cy={p.y + p.r * 0.25}
+          r={p.r}
+          fill={colours.shadow}
+        />
       ))}
       {puffs.map((p, i) => (
-        <circle key={`b${i}`} cx={p.x + p.r * 0.05} cy={p.y - p.r * 0.05} r={p.r * 0.86} fill={colours.body} />
+        <circle
+          key={`b${i}`}
+          cx={p.x + p.r * 0.05}
+          cy={p.y - p.r * 0.05}
+          r={p.r * 0.86}
+          fill={colours.body}
+        />
       ))}
       {puffs
         .filter((p) => p.y < base - height * 0.3)
         .map((p, i) => (
-          <circle key={`l${i}`} cx={p.x + p.r * 0.25} cy={p.y - p.r * 0.3} r={p.r * 0.55} fill={colours.lit} />
+          <circle
+            key={`l${i}`}
+            cx={p.x + p.r * 0.25}
+            cy={p.y - p.r * 0.3}
+            r={p.r * 0.55}
+            fill={colours.lit}
+          />
         ))}
     </g>
   )
@@ -132,7 +150,11 @@ function LeafyTree({
   const clumps = Array.from({ length: 4 + Math.round(detail * 2) }, () => {
     const a = rand() * Math.PI * 2
     const d = Math.sqrt(rand()) * 0.55
-    return { x: x + Math.cos(a) * rx * d, y: crownY + Math.sin(a) * ry * d, r: rx * (0.38 + rand() * 0.18) }
+    return {
+      x: x + Math.cos(a) * rx * d,
+      y: crownY + Math.sin(a) * ry * d,
+      r: rx * (0.38 + rand() * 0.18)
+    }
   })
   const blobs = clumps.flatMap((c) =>
     Array.from({ length: 3 }, () => ({
@@ -178,11 +200,23 @@ function LeafyTree({
       />
       {/* shadow inside and underneath */}
       {blobs.map((b, i) => (
-        <circle key={`d${i}`} cx={b.x - b.r * 0.15} cy={b.y + b.r * 0.25} r={b.r * 1.08} fill={colours.dark} />
+        <circle
+          key={`d${i}`}
+          cx={b.x - b.r * 0.15}
+          cy={b.y + b.r * 0.25}
+          r={b.r * 1.08}
+          fill={colours.dark}
+        />
       ))}
       {/* main leaves */}
       {blobs.map((b, i) => (
-        <circle key={`b${i}`} cx={b.x + b.r * 0.08} cy={b.y - b.r * 0.08} r={b.r * 0.84} fill={colours.base} />
+        <circle
+          key={`b${i}`}
+          cx={b.x + b.r * 0.08}
+          cy={b.y - b.r * 0.08}
+          r={b.r * 0.84}
+          fill={colours.base}
+        />
       ))}
       {/* sunlit tops of each clump */}
       {clumps.map((c, i) => (
@@ -242,7 +276,13 @@ function Fir({
   const w = height * 0.4
   return (
     <g>
-      <rect x={x - height * 0.022} y={ground - height * 0.18} width={height * 0.044} height={height * 0.2} fill={colours.trunk} />
+      <rect
+        x={x - height * 0.022}
+        y={ground - height * 0.18}
+        width={height * 0.044}
+        height={height * 0.2}
+        fill={colours.trunk}
+      />
       {Array.from({ length: tiers }, (_, i) => {
         const top = ground - height + (i * height * 0.8) / tiers
         const bottom = top + height * 0.32
@@ -265,8 +305,17 @@ function Fir({
             />
             {snow && (
               <>
-                <ellipse cx={x - half * 0.12} cy={bottom - 2.2} rx={half * 0.8} ry={Math.max(1.6, height * 0.025)} fill={snow} />
-                <path d={`M${x} ${top} Q${x - half * 0.2} ${top + (bottom - top) * 0.3} ${x - half * 0.35} ${top + (bottom - top) * 0.45} Q${x} ${top + (bottom - top) * 0.35} ${x + half * 0.25} ${top + (bottom - top) * 0.4} Z`} fill={snow} />
+                <ellipse
+                  cx={x - half * 0.12}
+                  cy={bottom - 2.2}
+                  rx={half * 0.8}
+                  ry={Math.max(1.6, height * 0.025)}
+                  fill={snow}
+                />
+                <path
+                  d={`M${x} ${top} Q${x - half * 0.2} ${top + (bottom - top) * 0.3} ${x - half * 0.35} ${top + (bottom - top) * 0.45} Q${x} ${top + (bottom - top) * 0.35} ${x + half * 0.25} ${top + (bottom - top) * 0.4} Z`}
+                  fill={snow}
+                />
               </>
             )}
           </g>
@@ -296,7 +345,14 @@ function Cottage({
   return (
     <g>
       {night && (
-        <circle cx={x} cy={ground - 8} r="22" fill="#ffd27a" opacity="0.35" filter={`url(#${id}-glow)`} />
+        <circle
+          cx={x}
+          cy={ground - 8}
+          r="22"
+          fill="#ffd27a"
+          opacity="0.35"
+          filter={`url(#${id}-glow)`}
+        />
       )}
       <g className="storybook__smoke" filter={`url(#${id}-smoke)`}>
         <circle cx={x + 9} cy={ground - 30} r="3" fill="#f4ecdf" opacity="0.8" />
@@ -306,14 +362,29 @@ function Cottage({
       </g>
       <rect x={x + 7} y={ground - 27} width="4" height="8" fill="#7a4a35" />
       {/* walls */}
-      <rect x={x - 12} y={ground - 14} width="24" height="14" fill={night ? '#9a8e9e' : '#f1e4cc'} />
+      <rect
+        x={x - 12}
+        y={ground - 14}
+        width="24"
+        height="14"
+        fill={night ? '#9a8e9e' : '#f1e4cc'}
+      />
       <rect x={x + 4} y={ground - 14} width="8" height="14" fill={night ? '#7c7084' : '#d9c7a6'} />
       {/* roof */}
-      <path d={`M${x - 16} ${ground - 13} L${x - 2} ${ground - 25} L${x + 15} ${ground - 13} Z`} fill={night ? '#6e3a40' : '#b5452e'} />
-      <path d={`M${x - 2} ${ground - 25} L${x + 15} ${ground - 13} L${x + 8} ${ground - 13} Z`} fill={night ? '#50282e' : '#8f3322'} />
+      <path
+        d={`M${x - 16} ${ground - 13} L${x - 2} ${ground - 25} L${x + 15} ${ground - 13} Z`}
+        fill={night ? '#6e3a40' : '#b5452e'}
+      />
+      <path
+        d={`M${x - 2} ${ground - 25} L${x + 15} ${ground - 13} L${x + 8} ${ground - 13} Z`}
+        fill={night ? '#50282e' : '#8f3322'}
+      />
       {snowy && (
         <>
-          <path d={`M${x - 17} ${ground - 12} L${x - 2} ${ground - 26} L${x + 16} ${ground - 12} L${x + 12} ${ground - 15} L${x - 2} ${ground - 22} L${x - 13} ${ground - 14} Z`} fill="#f7fbff" />
+          <path
+            d={`M${x - 17} ${ground - 12} L${x - 2} ${ground - 26} L${x + 16} ${ground - 12} L${x + 12} ${ground - 15} L${x - 2} ${ground - 22} L${x - 13} ${ground - 14} Z`}
+            fill="#f7fbff"
+          />
           <rect x={x + 6} y={ground - 29} width="6" height="2.5" rx="1" fill="#f7fbff" />
         </>
       )}
@@ -327,7 +398,12 @@ function Cottage({
           <ellipse cx={x + 25} cy={ground - 6} rx="5" ry="4.5" fill="#d9a63c" />
           <ellipse cx={x + 25} cy={ground - 9} rx="3.6" ry="3" fill="#e8bb4e" />
           <ellipse cx={x + 25} cy={ground - 11.5} rx="2" ry="1.6" fill="#f2cc66" />
-          <path d={`M${x + 20.5} ${ground - 5} q4.5 1.6 9 0 M${x + 21.4} ${ground - 8.2} q3.6 1.2 7.2 0`} stroke="#a77a26" strokeWidth="0.7" fill="none" />
+          <path
+            d={`M${x + 20.5} ${ground - 5} q4.5 1.6 9 0 M${x + 21.4} ${ground - 8.2} q3.6 1.2 7.2 0`}
+            stroke="#a77a26"
+            strokeWidth="0.7"
+            fill="none"
+          />
           <rect x={x + 24} y={ground - 4} width="2" height="1.6" rx="0.8" fill="#3a2610" />
         </g>
       )}
@@ -336,7 +412,17 @@ function Cottage({
 }
 
 /** A storybook sunflower. */
-function Sunflower({ x, ground, height, seed }: { x: number; ground: number; height: number; seed: number }): React.JSX.Element {
+function Sunflower({
+  x,
+  ground,
+  height,
+  seed
+}: {
+  x: number
+  ground: number
+  height: number
+  seed: number
+}): React.JSX.Element {
   const rand = seeded(seed)
   const lean = (rand() - 0.3) * height * 0.12
   const hx = x + lean
@@ -344,9 +430,28 @@ function Sunflower({ x, ground, height, seed }: { x: number; ground: number; hei
   const pr = height * 0.13
   return (
     <g>
-      <path d={`M${x} ${ground} Q${x + lean * 0.2} ${ground - height * 0.5} ${hx} ${hy}`} stroke="#4f7a2a" strokeWidth={Math.max(1.2, height * 0.05)} fill="none" />
-      <ellipse cx={x - height * 0.08} cy={ground - height * 0.45} rx={height * 0.1} ry={height * 0.045} fill="#5f8c32" transform={`rotate(-25 ${x - height * 0.08} ${ground - height * 0.45})`} />
-      <ellipse cx={x + height * 0.09} cy={ground - height * 0.62} rx={height * 0.1} ry={height * 0.045} fill="#6e9c3a" transform={`rotate(25 ${x + height * 0.09} ${ground - height * 0.62})`} />
+      <path
+        d={`M${x} ${ground} Q${x + lean * 0.2} ${ground - height * 0.5} ${hx} ${hy}`}
+        stroke="#4f7a2a"
+        strokeWidth={Math.max(1.2, height * 0.05)}
+        fill="none"
+      />
+      <ellipse
+        cx={x - height * 0.08}
+        cy={ground - height * 0.45}
+        rx={height * 0.1}
+        ry={height * 0.045}
+        fill="#5f8c32"
+        transform={`rotate(-25 ${x - height * 0.08} ${ground - height * 0.45})`}
+      />
+      <ellipse
+        cx={x + height * 0.09}
+        cy={ground - height * 0.62}
+        rx={height * 0.1}
+        ry={height * 0.045}
+        fill="#6e9c3a"
+        transform={`rotate(25 ${x + height * 0.09} ${ground - height * 0.62})`}
+      />
       {Array.from({ length: 11 }, (_, i) => {
         const a = (i / 11) * 360
         return (
@@ -404,7 +509,13 @@ interface Recipe {
 }
 
 /* ---------- shared tree colours ---------- */
-const T = (dark: string, base: string, light: string, glint: string, trunk: string): TreeColours => ({
+const T = (
+  dark: string,
+  base: string,
+  light: string,
+  glint: string,
+  trunk: string
+): TreeColours => ({
   dark,
   base,
   light,
@@ -420,7 +531,13 @@ const GOLD = T('#8c661c', '#cfa032', '#f2d063', '#fff0a6', '#54351d')
 const RECIPES: Record<StorybookVariant, Recipe> = {
   /* 🍂 Golden hour in autumn */
   autumn: {
-    sky: [[0, '#4f80bd'], [0.35, '#7fa9d3'], [0.6, '#bcd0dc'], [0.78, '#f2d6ac'], [1, '#f5bf8a']],
+    sky: [
+      [0, '#4f80bd'],
+      [0.35, '#7fa9d3'],
+      [0.6, '#bcd0dc'],
+      [0.78, '#f2d6ac'],
+      [1, '#f5bf8a']
+    ],
     light: { x: 1750, y: 146, r: 26, colour: '#fffaec', glow: '#ffe2a8' },
     rays: '#fff4d6',
     clouds: { shadow: '#a9b2d6', body: '#f6ecef', lit: '#fff8ea' },
@@ -454,7 +571,12 @@ const RECIPES: Record<StorybookVariant, Recipe> = {
 
   /* 🌙 A moonlit night, with the cottage glowing warm */
   midnight: {
-    sky: [[0, '#0a1132'], [0.4, '#142256'], [0.75, '#24366f'], [1, '#3b3d6e']],
+    sky: [
+      [0, '#0a1132'],
+      [0.4, '#142256'],
+      [0.75, '#24366f'],
+      [1, '#3b3d6e']
+    ],
     light: { x: 1750, y: 64, r: 22, colour: '#f6f1d8', glow: '#c9d4ff', moon: true },
     stars: true,
     clouds: { shadow: '#1a2350', body: '#36427a', lit: '#8f9dd0' },
@@ -485,7 +607,12 @@ const RECIPES: Record<StorybookVariant, Recipe> = {
 
   /* 🌸 Spring, cherry trees in full bloom */
   blossom: {
-    sky: [[0, '#86afdc'], [0.45, '#c6d8ef'], [0.75, '#f5dbe6'], [1, '#f9c8d6']],
+    sky: [
+      [0, '#86afdc'],
+      [0.45, '#c6d8ef'],
+      [0.75, '#f5dbe6'],
+      [1, '#f9c8d6']
+    ],
     light: { x: 1750, y: 146, r: 24, colour: '#fff8f4', glow: '#ffe2ec' },
     rays: '#fff0f5',
     clouds: { shadow: '#cdb3d4', body: '#fbeef4', lit: '#fffafc' },
@@ -517,7 +644,12 @@ const RECIPES: Record<StorybookVariant, Recipe> = {
 
   /* ❄️ Snowy hills and frosted firs */
   winter: {
-    sky: [[0, '#86a5c6'], [0.45, '#b7cde1'], [0.75, '#dfe7ef'], [1, '#f2e8e2']],
+    sky: [
+      [0, '#86a5c6'],
+      [0.45, '#b7cde1'],
+      [0.75, '#dfe7ef'],
+      [1, '#f2e8e2']
+    ],
     light: { x: 1750, y: 140, r: 22, colour: '#ffffff', glow: '#fff3e4' },
     rays: '#ffffff',
     clouds: { shadow: '#a3b3c9', body: '#eef2f7', lit: '#ffffff' },
@@ -550,7 +682,12 @@ const RECIPES: Record<StorybookVariant, Recipe> = {
 
   /* 🐝 High summer, sunflowers and a beehive */
   bees: {
-    sky: [[0, '#5791cf'], [0.4, '#8cbce2'], [0.7, '#f2e2a8'], [1, '#ffcd74']],
+    sky: [
+      [0, '#5791cf'],
+      [0.4, '#8cbce2'],
+      [0.7, '#f2e2a8'],
+      [1, '#ffcd74']
+    ],
     light: { x: 1750, y: 148, r: 26, colour: '#fff8de', glow: '#ffe08a' },
     rays: '#fff2c4',
     clouds: { shadow: '#b6b5cf', body: '#fff6e6', lit: '#ffffff' },
@@ -579,7 +716,12 @@ const RECIPES: Record<StorybookVariant, Recipe> = {
 
   /* 🌼 A bright summer meadow full of wildflowers */
   meadow: {
-    sky: [[0, '#4886cf'], [0.4, '#83b7e5'], [0.72, '#cde5ef'], [1, '#f0efd0']],
+    sky: [
+      [0, '#4886cf'],
+      [0.4, '#83b7e5'],
+      [0.72, '#cde5ef'],
+      [1, '#f0efd0']
+    ],
     light: { x: 1750, y: 140, r: 24, colour: '#fffbea', glow: '#fff1c2' },
     rays: '#fffbe6',
     clouds: { shadow: '#a4b4d6', body: '#f7f7f6', lit: '#ffffff' },
@@ -609,7 +751,15 @@ const RECIPES: Record<StorybookVariant, Recipe> = {
 
 /* ---------------- Painting it ---------------- */
 
-function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: boolean }): React.JSX.Element {
+function Painting({
+  recipe: r,
+  id,
+  lite
+}: {
+  recipe: Recipe
+  id: string
+  lite?: boolean
+}): React.JSX.Element {
   const rand = seeded(42)
   const L = r.light
 
@@ -621,7 +771,7 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
 
   // Trees grow in little groves with meadow between them, not in a neat line
   const mid: { x: number; h: number; ground: number; tree: MixTree; seed: number }[] = []
-  for (let gx = 10, n = 0; gx < W; ) {
+  for (let gx = 10, n = 0; gx < W;) {
     const size = 2 + Math.floor(rand() * 4)
     for (let k = 0; k < size; k++, n++) {
       mid.push({
@@ -671,7 +821,12 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
       const count = 6 + Math.floor(rand() * 8)
       for (let k = 0; k < count; k++) {
         const ground = 220 + rand() * 30
-        sunflowers.push({ x: px + rand() * 140, ground, h: 18 + (ground - 220) * 0.7 + rand() * 8, seed: px + k })
+        sunflowers.push({
+          x: px + rand() * 140,
+          ground,
+          h: 18 + (ground - 220) * 0.7 + rand() * 8,
+          seed: px + k
+        })
       }
     }
     sunflowers.sort((a, b) => a.ground - b.ground)
@@ -696,7 +851,13 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
             <stop key={o} offset={o} stopColor={c} />
           ))}
         </linearGradient>
-        <radialGradient id={`${id}-sunglow`} cx={L.x} cy={L.y} r={L.moon ? 360 : 520} gradientUnits="userSpaceOnUse">
+        <radialGradient
+          id={`${id}-sunglow`}
+          cx={L.x}
+          cy={L.y}
+          r={L.moon ? 360 : 520}
+          gradientUnits="userSpaceOnUse"
+        >
           <stop offset="0" stopColor={L.glow} stopOpacity={L.moon ? 0.45 : 0.95} />
           <stop offset="0.22" stopColor={L.glow} stopOpacity={L.moon ? 0.18 : 0.55} />
           <stop offset="1" stopColor={L.glow} stopOpacity="0" />
@@ -736,17 +897,55 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
 
         {/* Wobbles edges so shapes look brushed on */}
         <filter id={`${id}-brush`} x="-5%" y="-20%" width="110%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="2" seed="7" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.06"
+            numOctaves="2"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="4"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
         </filter>
         <filter id={`${id}-brush-soft`} x="-5%" y="-20%" width="110%" height="140%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="8" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.03"
+            numOctaves="2"
+            seed="3"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="8"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="d"
+          />
           <feGaussianBlur in="d" stdDeviation="0.5" />
         </filter>
         <filter id={`${id}-cloud`} x="-20%" y="-50%" width="140%" height="200%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="11" result="noise" />
-          <feDisplacementMap in="SourceGraphic" in2="noise" scale="10" xChannelSelector="R" yChannelSelector="G" result="d" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.035"
+            numOctaves="3"
+            seed="11"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="10"
+            xChannelSelector="R"
+            yChannelSelector="G"
+            result="d"
+          />
           <feGaussianBlur in="d" stdDeviation="1" />
         </filter>
         <filter id={`${id}-smoke`} x="-100%" y="-100%" width="300%" height="300%">
@@ -757,8 +956,17 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
         </filter>
         {/* Fine paper grain */}
         <filter id={`${id}-grain`} x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="5" stitchTiles="stitch" />
-          <feColorMatrix type="matrix" values="0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0 0.14  0 0 0 0.8 -0.3" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.85"
+            numOctaves="2"
+            seed="5"
+            stitchTiles="stitch"
+          />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.3  0 0 0 0 0.22  0 0 0 0 0.14  0 0 0 0.8 -0.3"
+          />
         </filter>
       </defs>
 
@@ -776,7 +984,14 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
         />
       ))}
       <rect width={W} height={H} fill={ref('sunglow')} />
-      <circle cx={L.x} cy={L.y} r={L.r * 1.9} fill={L.glow} filter={ref('glow')} opacity={L.moon ? 0.7 : 0.95} />
+      <circle
+        cx={L.x}
+        cy={L.y}
+        r={L.r * 1.9}
+        fill={L.glow}
+        filter={ref('glow')}
+        opacity={L.moon ? 0.7 : 0.95}
+      />
       <circle cx={L.x} cy={L.y} r={L.r} fill={L.colour} />
       {L.moon && (
         <g fill="#ddd6b8" opacity="0.7">
@@ -807,12 +1022,22 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
           <path d={`M${L.x} ${L.y} L${L.x - 570} 0 L${L.x - 440} 0 Z`} fill={ref('ray')} />
           <path d={`M${L.x} ${L.y} L${L.x - 270} 0 L${L.x - 170} 0 Z`} fill={ref('ray')} />
           <path d={`M${L.x} ${L.y} L${L.x + 330} 0 L${L.x + 450} 0 Z`} fill={ref('ray')} />
-          <path d={`M${L.x} ${L.y} L${L.x + 670} 0 L${L.x + 730} 0 Z`} fill={ref('ray')} opacity="0.7" />
+          <path
+            d={`M${L.x} ${L.y} L${L.x + 670} 0 L${L.x + 730} 0 Z`}
+            fill={ref('ray')}
+            opacity="0.7"
+          />
         </g>
       )}
 
       {/* Mountains far away */}
-      <path filter={ref('brush-soft')} transform="scale(1.75 1)" d={MOUNTAINS} fill={ref('mountains')} opacity="0.85" />
+      <path
+        filter={ref('brush-soft')}
+        transform="scale(1.75 1)"
+        d={MOUNTAINS}
+        fill={ref('mountains')}
+        opacity="0.85"
+      />
       {r.snowCaps && (
         <path
           filter={ref('brush-soft')}
@@ -842,7 +1067,16 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
       {/* Far trees, hazy with distance */}
       <g filter={ref('brush')} opacity="0.9">
         {far.map((t) => (
-          <LeafyTree key={t.seed} x={t.x} ground={170} height={t.h} colours={r.farTrees} seed={t.seed} detail={0.35} snow={r.snow} />
+          <LeafyTree
+            key={t.seed}
+            x={t.x}
+            ground={170}
+            height={t.h}
+            colours={r.farTrees}
+            seed={t.seed}
+            detail={0.35}
+            snow={r.snow}
+          />
         ))}
       </g>
       <rect y="156" width={W} height="30" fill={ref('mist')} opacity="0.55" />
@@ -859,7 +1093,14 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
       <g filter={ref('brush')}>
         {mid.map((t) =>
           t.tree.fir ? (
-            <Fir key={t.seed} x={t.x} ground={t.ground} height={t.h * 1.15} colours={t.tree.colours} snow={r.snow} />
+            <Fir
+              key={t.seed}
+              x={t.x}
+              ground={t.ground}
+              height={t.h * 1.15}
+              colours={t.tree.colours}
+              snow={r.snow}
+            />
           ) : (
             <LeafyTree
               key={t.seed}
@@ -901,8 +1142,24 @@ function Painting({ recipe: r, id, lite }: { recipe: Recipe; id: string; lite?: 
       {/* A few closer trees for depth */}
       {!lite && (
         <g filter={ref('brush')}>
-          <LeafyTree x={760} ground={262} height={120} colours={r.nearTrees[0]} seed={903} detail={1.4} snow={r.snow} />
-          <LeafyTree x={2330} ground={262} height={112} colours={r.nearTrees[1]} seed={904} detail={1.4} snow={r.snow} />
+          <LeafyTree
+            x={760}
+            ground={262}
+            height={120}
+            colours={r.nearTrees[0]}
+            seed={903}
+            detail={1.4}
+            snow={r.snow}
+          />
+          <LeafyTree
+            x={2330}
+            ground={262}
+            height={112}
+            colours={r.nearTrees[1]}
+            seed={904}
+            detail={1.4}
+            snow={r.snow}
+          />
         </g>
       )}
 

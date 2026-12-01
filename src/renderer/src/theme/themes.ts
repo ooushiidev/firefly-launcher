@@ -14,8 +14,18 @@ export interface ThemeInfo {
 
 export const THEMES: ThemeInfo[] = [
   { id: 'autumn', name: 'Autumn', vibe: 'Golden hour in the pines.', particles: 'fireflies' },
-  { id: 'midnight', name: 'Midnight', vibe: 'A warm dark night under the stars.', particles: 'fireflies' },
-  { id: 'blossom', name: 'Blossom', vibe: 'Cherry trees and drifting petals.', particles: 'petals' },
+  {
+    id: 'midnight',
+    name: 'Midnight',
+    vibe: 'A warm dark night under the stars.',
+    particles: 'fireflies'
+  },
+  {
+    id: 'blossom',
+    name: 'Blossom',
+    vibe: 'Cherry trees and drifting petals.',
+    particles: 'petals'
+  },
   { id: 'winter', name: 'Winter', vibe: 'Snowy pines and falling snow.', particles: 'snow' },
   { id: 'bees', name: 'Bees', vibe: 'Honey skies, sunflowers and busy bees.', particles: 'bees' },
   { id: 'meadow', name: 'Meadow', vibe: 'Rolling hills and a soft breeze.', particles: 'pollen' }

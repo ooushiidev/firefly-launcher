@@ -29,7 +29,10 @@ export function FireflyMark({ size = 28 }: IconProps): React.JSX.Element {
 
 /* ---------- Sidebar icons (smooth outlines, coloured by the text colour) ---------- */
 
-function Outline({ size = 20, children }: IconProps & { children: React.ReactNode }): React.JSX.Element {
+function Outline({
+  size = 20,
+  children
+}: IconProps & { children: React.ReactNode }): React.JSX.Element {
   return (
     <svg
       width={size}
