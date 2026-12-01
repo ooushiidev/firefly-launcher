@@ -457,6 +457,172 @@
   color: var(--ff-good);
 }
 
+/* ---------- Test launch (temporary, until real instances in step 1c) ---------- */
+
+.test-launch {
+  max-width: 880px;
+  margin-bottom: 24px;
+  padding: 22px 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  border-radius: var(--ff-radius-lg);
+  background: var(--ff-glass);
+  backdrop-filter: var(--ff-blur);
+  border: var(--ff-border) solid var(--ff-glass-border);
+  box-shadow: var(--ff-lift);
+}
+.test-launch__top {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.test-launch__intro {
+  flex: 1;
+}
+.test-launch__title {
+  font-family: var(--ff-font-display);
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+.test-launch__text {
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--ff-text-muted);
+}
+.test-launch__label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+.test-launch__detail {
+  margin-top: 6px;
+  font-size: 13px;
+  color: var(--ff-text-muted);
+}
+.test-launch__error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--ff-radius-sm);
+  background: color-mix(in srgb, var(--ff-danger) 16%, transparent);
+  border: var(--ff-border) solid color-mix(in srgb, var(--ff-danger) 45%, transparent);
+}
+.test-launch__error-title {
+  font-weight: 800;
+  font-size: 16px;
+}
+.test-launch__actions {
+  display: flex;
+  gap: 10px;
+}
+
+/* The big warm button */
+.play-button {
+  min-width: 150px;
+  padding: 14px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(
+    180deg,
+    var(--ff-accent),
+    color-mix(in srgb, var(--ff-accent) 78%, #000)
+  );
+  color: #2a1f0e;
+  font-size: 16px;
+  font-weight: 900;
+  box-shadow:
+    0 6px 18px color-mix(in srgb, var(--ff-accent) 40%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+.play-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.05);
+  box-shadow:
+    0 10px 24px color-mix(in srgb, var(--ff-accent) 50%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.play-button:active:not(:disabled) {
+  transform: translateY(0);
+}
+.play-button:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.soft-button {
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: var(--ff-border) solid var(--ff-glass-border);
+  background: var(--ff-glass-strong);
+  color: var(--ff-text);
+  font-size: 13px;
+  font-weight: 800;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+.soft-button:hover {
+  border-color: var(--ff-glass-border-strong);
+}
+.soft-button--done {
+  background: color-mix(in srgb, var(--ff-good) 35%, transparent);
+}
+
+/* Progress bar with a soft glow */
+.progress {
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--ff-glass-soft);
+  border: var(--ff-border) solid var(--ff-glass-border);
+}
+.progress__fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--ff-accent-soft), var(--ff-accent));
+  box-shadow: 0 0 12px var(--ff-accent);
+  transition: width 0.25s ease;
+}
+.progress--waiting .progress__fill {
+  width: 35% !important;
+  animation: progress-wait 1.4s ease-in-out infinite;
+}
+@keyframes progress-wait {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(290%);
+  }
+}
+
+.game-log {
+  max-height: 260px;
+  overflow: auto;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--ff-radius-sm);
+  background: rgba(10, 8, 4, 0.55);
+  color: #efe6cf;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
+}
+
 /* ---------- Coming soon ---------- */
 
 .coming-soon {

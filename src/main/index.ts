@@ -11,8 +11,28 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { IPC } from '../shared/ipc'
 import { cleanFeed, NEWS_URL, type NewsFeed } from '../shared/news'
+import { mkdir } from 'fs/promises'
+import { fireflyPaths } from './game/paths'
+import { GameSession } from './game/session'
 
 let mainWindow: BrowserWindow | null = null
+
+/** Brings Firefly's window back, even if it was hidden or minimised. */
+function showMainWindow(): void {
+  if (!mainWindow) return
+  if (mainWindow.isMinimized()) mainWindow.restore()
+  mainWindow.show()
+  mainWindow.focus()
+}
+
+// Looks after downloading and launching the game. Firefly hides while you play
+// and pops back when the game closes.
+const game = new GameSession({
+  onStatus: (status) => mainWindow?.webContents.send(IPC.gameStatus, status),
+  onLog: (lines) => mainWindow?.webContents.send(IPC.gameLog, lines),
+  hideWindow: () => mainWindow?.hide(),
+  showWindow: showMainWindow
+})
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -126,17 +146,32 @@ function registerIpc(): void {
   ipcMain.handle(IPC.newsFetch, (event) => {
     return fromMainWindow(event) ? fetchNews() : null
   })
+
+  ipcMain.on(IPC.gameTestLaunch, (event) => {
+    if (fromMainWindow(event)) void game.testLaunch()
+  })
+
+  ipcMain.handle(IPC.gameGetStatus, (event) => {
+    return fromMainWindow(event) ? game.getStatus() : { stage: 'idle' }
+  })
+
+  ipcMain.handle(IPC.gameGetLog, (event) => {
+    return fromMainWindow(event) ? game.getLog() : []
+  })
+
+  ipcMain.on(IPC.gameOpenFolder, async (event) => {
+    if (!fromMainWindow(event)) return
+    const { root } = fireflyPaths()
+    await mkdir(root, { recursive: true })
+    void shell.openPath(root)
+  })
 }
 
 // Only one Firefly open at a time. Opening it again just brings the existing window forward.
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
-  app.on('second-instance', () => {
-    if (!mainWindow) return
-    if (mainWindow.isMinimized()) mainWindow.restore()
-    mainWindow.focus()
-  })
+  app.on('second-instance', showMainWindow)
 
   app.whenReady().then(() => {
     electronApp.setAppUserModelId('com.ooushiidev.firefly')

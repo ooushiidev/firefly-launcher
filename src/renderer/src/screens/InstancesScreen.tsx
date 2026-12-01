@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Campfire, PlusIcon } from '../components/PixelIcons'
+import { TestLaunchCard } from '../game/TestLaunchCard'
 
 export function InstancesScreen(): React.JSX.Element {
   const [nudge, setNudge] = useState(false)
@@ -10,6 +11,8 @@ export function InstancesScreen(): React.JSX.Element {
         <h1 id="instances-title">Your instances</h1>
         <p className="screen__sub">Pick a spot by the trees and settle in.</p>
       </div>
+
+      <TestLaunchCard />
 
       <div className="instance-grid">
         <button

@@ -4,7 +4,7 @@
 
 A cosy little Minecraft launcher for me and my mates. Windows only.
 
-> 🚧 Very early days. Right now it's just the window and the screens. Nothing launches the game yet.
+> 🚧 Very early days. There's a temporary **Test launch** button that downloads the latest Minecraft and opens it (offline, singleplayer). Real instances are next.
 
 ## Running it
 

@@ -26,7 +26,9 @@
     "postinstall": "install-electron && electron-builder install-app-deps"
   },
   "dependencies": {
-    "@electron-toolkit/utils": "^4.0.0"
+    "@electron-toolkit/utils": "^4.0.0",
+    "@xmcl/core": "2.15.1",
+    "@xmcl/installer": "6.1.2"
   },
   "devDependencies": {
     "@electron-toolkit/tsconfig": "^2.0.0",
