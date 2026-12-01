@@ -1,0 +1,68 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+
+/**
+ * A cosy pop-up over the page. Escape or clicking outside closes it, and keyboard focus
+ * starts inside it and returns to where it was afterwards.
+ */
+export function Modal({
+  title,
+  onClose,
+  children,
+  wide = false
+}: {
+  title: string
+  onClose: () => void
+  children: ReactNode
+  wide?: boolean
+}): React.JSX.Element {
+  const panel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null
+    const first = panel.current?.querySelector<HTMLElement>(
+      'input, select, button:not([data-modal-back])'
+    )
+    first?.focus()
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      previous?.focus()
+    }
+  }, [onClose])
+
+  return (
+    <div
+      className="modal-backdrop"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div
+        ref={panel}
+        className={`modal${wide ? ' modal--wide' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <div className="modal__head">
+          <button
+            type="button"
+            className="modal__back"
+            onClick={onClose}
+            aria-label="Back"
+            data-modal-back
+          >
+            ←
+          </button>
+          <h2 id="modal-title" className="modal__title">
+            {title}
+          </h2>
+        </div>
+        {children}
+      </div>
+    </div>
+  )
+}

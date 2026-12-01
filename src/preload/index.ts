@@ -23,12 +23,22 @@ const firefly: FireflyApi = {
     fetch: () => ipcRenderer.invoke(IPC.newsFetch)
   },
   game: {
-    testLaunch: () => ipcRenderer.send(IPC.gameTestLaunch),
+    launch: (instanceId) => ipcRenderer.send(IPC.gameLaunch, instanceId),
     getStatus: () => ipcRenderer.invoke(IPC.gameGetStatus),
     getLog: () => ipcRenderer.invoke(IPC.gameGetLog),
     onStatus: (callback) => subscribe<GameStatus>(IPC.gameStatus, callback),
     onLog: (callback) => subscribe<string[]>(IPC.gameLog, callback),
     openFolder: () => ipcRenderer.send(IPC.gameOpenFolder)
+  },
+  instances: {
+    list: () => ipcRenderer.invoke(IPC.instancesList),
+    create: (input) => ipcRenderer.invoke(IPC.instancesCreate, input),
+    duplicate: (id) => ipcRenderer.invoke(IPC.instancesDuplicate, id),
+    remove: (id) => ipcRenderer.invoke(IPC.instancesDelete, id),
+    openFolder: (id) => ipcRenderer.send(IPC.instancesOpenFolder, id)
+  },
+  versions: {
+    list: () => ipcRenderer.invoke(IPC.versionsList)
   }
 }
 

@@ -7,8 +7,7 @@ const MAX_LINES = 5000
 export function useGame(): {
   status: GameStatus
   log: string[]
-  testLaunch: () => void
-  openFolder: () => void
+  launch: (instanceId: string) => void
 } {
   const [status, setStatus] = useState<GameStatus>({ stage: 'idle' })
   const [log, setLog] = useState<string[]>([])
@@ -44,8 +43,7 @@ export function useGame(): {
     }
   }, [])
 
-  const testLaunch = useCallback(() => window.firefly.game.testLaunch(), [])
-  const openFolder = useCallback(() => window.firefly.game.openFolder(), [])
+  const launch = useCallback((instanceId: string) => window.firefly.game.launch(instanceId), [])
 
-  return { status, log, testLaunch, openFolder }
+  return { status, log, launch }
 }

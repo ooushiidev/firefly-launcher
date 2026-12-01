@@ -1,4 +1,5 @@
 import type { GameStatus } from './game'
+import type { GameVersion, Instance, NewInstance } from './instances'
 import type { NewsFeed } from './news'
 
 // Channel names shared by the main process and the preload bridge.
@@ -10,12 +11,18 @@ export const IPC = {
   windowIsMaximized: 'window:is-maximized',
   windowMaximizedChanged: 'window:maximized-changed',
   newsFetch: 'news:fetch',
-  gameTestLaunch: 'game:test-launch',
+  gameLaunch: 'game:launch',
   gameGetStatus: 'game:get-status',
   gameGetLog: 'game:get-log',
   gameStatus: 'game:status',
   gameLog: 'game:log',
-  gameOpenFolder: 'game:open-folder'
+  gameOpenFolder: 'game:open-folder',
+  instancesList: 'instances:list',
+  instancesCreate: 'instances:create',
+  instancesDuplicate: 'instances:duplicate',
+  instancesDelete: 'instances:delete',
+  instancesOpenFolder: 'instances:open-folder',
+  versionsList: 'versions:list'
 } as const
 
 // Everything the Firefly screens are allowed to ask the main process for.
@@ -34,8 +41,8 @@ export interface FireflyApi {
     fetch: () => Promise<NewsFeed | null>
   }
   game: {
-    /** Downloads the latest release (if needed) and launches it with a test name. */
-    testLaunch: () => void
+    /** Downloads what the instance needs (if anything), then launches it. */
+    launch: (instanceId: string) => void
     getStatus: () => Promise<GameStatus>
     /** Everything in the game log so far. */
     getLog: () => Promise<string[]>
@@ -45,5 +52,17 @@ export interface FireflyApi {
     onLog: (callback: (lines: string[]) => void) => () => void
     /** Opens Firefly's folder (where the game files live) in File Explorer. */
     openFolder: () => void
+  }
+  instances: {
+    list: () => Promise<Instance[]>
+    create: (input: NewInstance) => Promise<Instance>
+    duplicate: (id: string) => Promise<Instance>
+    /** Sends it to the Recycle Bin. */
+    remove: (id: string) => Promise<void>
+    openFolder: (id: string) => void
+  }
+  versions: {
+    /** Every Minecraft version from Mojang, newest first. Throws if Mojang can't be reached. */
+    list: () => Promise<GameVersion[]>
   }
 }

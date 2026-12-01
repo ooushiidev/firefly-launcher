@@ -16,6 +16,8 @@ export interface GameStatus {
   progress?: number
   /** A short line under the progress bar, like "1.2 GB of 1.4 GB" */
   detail?: string
+  /** Which instance this is about */
+  instanceId?: string
   /** The Minecraft version being set up or played */
   version?: string
   error?: FriendlyError

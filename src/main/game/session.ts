@@ -1,15 +1,18 @@
-import { createMinecraftProcessWatcher, launch } from '@xmcl/core'
-import { getVersionList, installTask } from '@xmcl/installer'
+import { createMinecraftProcessWatcher, launch, Version, type ResolvedVersion } from '@xmcl/core'
+import { installTask } from '@xmcl/installer'
 import type { ChildProcess } from 'child_process'
 import { createWriteStream, type WriteStream } from 'fs'
 import { mkdir } from 'fs/promises'
 import { totalmem } from 'os'
 import { join } from 'path'
 import { isBusy, type FriendlyError, type GameStage, type GameStatus } from '../../shared/game'
+import type { Instance } from '../../shared/instances'
+import { instanceFolder } from '../instances/store'
 import { crashError, toFriendlyError } from './errors'
 import { createLineSplitter, defaultMemoryMb, formatBytes, offlineUuid } from './helpers'
 import { ensureJava } from './java'
 import { fireflyPaths } from './paths'
+import { getMojangVersions } from './versions'
 
 /** Used until Microsoft sign-in arrives (step 1e). Offline names only work in singleplayer. */
 const TEST_NAME = 'FireflyTester'
@@ -22,6 +25,8 @@ export interface SessionHooks {
   onLog: (lines: string[]) => void
   hideWindow: () => void
   showWindow: () => void
+  /** Called once the game has actually started, so "last played" can be updated. */
+  onLaunched: (instanceId: string) => void
 }
 
 /**
@@ -46,48 +51,38 @@ export class GameSession {
     return [...this.log]
   }
 
-  /** Downloads the latest release if needed, then launches it with a test name. */
-  async testLaunch(): Promise<void> {
+  /** Downloads anything the instance's version needs, then launches it. One game at a time. */
+  async launch(instance: Instance): Promise<void> {
     if (isBusy(this.status.stage)) return
     const paths = fireflyPaths()
+    const base = { instanceId: instance.id, version: instance.version }
     let stage: GameStage = 'preparing'
-    let versionId: string | undefined
 
     this.log = []
     this.pendingLines = []
-    this.setStatus({ stage, detail: 'Checking for the latest Minecraft…' })
+    this.setStatus({ ...base, stage, detail: 'Getting ready…' })
 
     try {
       await mkdir(paths.logs, { recursive: true })
       this.logFile = createWriteStream(join(paths.logs, 'game-latest.log'), { flags: 'w' })
-
-      const list = await getVersionList()
-      versionId = list.latest.release
-      const meta = list.versions.find((v) => v.id === versionId)
-      if (!meta) throw new Error(`Version ${versionId} wasn't in Mojang's list`)
-      this.note(`Latest release is ${versionId}`)
+      this.note(`Launching "${instance.name}" (${instance.version})`)
 
       stage = 'downloading-game'
-      const id = versionId
-      this.setStatus({ stage, version: id, progress: 0, detail: 'Checking game files…' })
-      const install = installTask(meta, paths.shared, { prevalidSizeOnly: true })
-      const version = await install.startAndWait({
-        onUpdate: () => this.progress('downloading-game', id, install.progress, install.total)
-      })
-      this.note('Game files ready')
+      this.setStatus({ ...base, stage, progress: 0, detail: 'Checking game files…' })
+      const version = await this.installVersion(instance.version, paths.shared, base)
 
       stage = 'downloading-java'
-      this.setStatus({ stage, version: id, progress: 0, detail: 'Checking Java…' })
+      this.setStatus({ ...base, stage, progress: 0, detail: 'Checking Java…' })
       const javaPath = await ensureJava(version, paths.java, (done, total) =>
-        this.progress('downloading-java', id, done, total)
+        this.progress('downloading-java', base, done, total)
       )
       this.note(`Using Java at ${javaPath}`)
 
       stage = 'launching'
-      this.setStatus({ stage, version: id, detail: 'Opening Minecraft…' })
-      const gamePath = join(paths.instances, 'test-launch')
+      this.setStatus({ ...base, stage, detail: 'Opening Minecraft…' })
+      const gamePath = instanceFolder(instance.id)
       await mkdir(gamePath, { recursive: true })
-      const memory = defaultMemoryMb(totalmem())
+      const memory = instance.memoryMb ?? defaultMemoryMb(totalmem())
       this.note(`Starting with ${memory} MB of RAM`)
 
       const game = await launch({
@@ -105,15 +100,46 @@ export class GameSession {
         maxMemory: memory,
         extraExecOption: { windowsHide: true } // no black console window
       })
-      this.watch(game, id)
+      this.hooks.onLaunched(instance.id)
+      this.watch(game, base)
     } catch (error) {
       this.note(`Stopped while ${stage}: ${error instanceof Error ? error.message : String(error)}`)
-      this.fail(toFriendlyError(error, stage), versionId)
+      this.fail(toFriendlyError(error, stage), base)
+    }
+  }
+
+  /**
+   * Downloads (or checks) a version's files. If Mojang can't be reached but the version is
+   * already downloaded, it carries on with what's there, so you can still play offline.
+   */
+  private async installVersion(
+    id: string,
+    minecraft: string,
+    base: Pick<GameStatus, 'instanceId' | 'version'>
+  ): Promise<ResolvedVersion> {
+    try {
+      const list = await getMojangVersions()
+      const meta = list.versions.find((v) => v.id === id)
+      if (!meta) throw new Error(`Version ${id} wasn't in Mojang's list`)
+      const install = installTask(meta, minecraft, { prevalidSizeOnly: true })
+      const version = await install.startAndWait({
+        onUpdate: () => this.progress('downloading-game', base, install.progress, install.total)
+      })
+      this.note('Game files ready')
+      return version
+    } catch (error) {
+      try {
+        const existing = await Version.parse(minecraft, id)
+        this.note("Couldn't check for updates, using the files already downloaded")
+        return existing
+      } catch {
+        throw error
+      }
     }
   }
 
   /** Follows the running game: its log, when its window opens, and when it closes. */
-  private watch(game: ChildProcess, versionId: string): void {
+  private watch(game: ChildProcess, base: Pick<GameStatus, 'instanceId' | 'version'>): void {
     const out = createLineSplitter((lines) => this.addLog(lines))
     const err = createLineSplitter((lines) => this.addLog(lines))
     game.stdout?.setEncoding('utf8')
@@ -125,7 +151,7 @@ export class GameSession {
     let hidden = false
     const markRunning = (): void => {
       if (finished || this.status.stage !== 'launching') return
-      this.setStatus({ stage: 'running', version: versionId })
+      this.setStatus({ ...base, stage: 'running' })
       if (!hidden) {
         hidden = true
         this.hooks.hideWindow()
@@ -140,9 +166,9 @@ export class GameSession {
       out.flush()
       err.flush()
       this.hooks.showWindow()
-      if (problem) this.fail(problem, versionId)
+      if (problem) this.fail(problem, base)
       else {
-        this.setStatus({ stage: 'idle', version: versionId })
+        this.setStatus({ ...base, stage: 'idle' })
         this.closeLogFile()
       }
     }
@@ -156,13 +182,18 @@ export class GameSession {
     watcher.on('error', (error: unknown) => finish(toFriendlyError(error, 'launching')))
   }
 
-  private progress(stage: GameStage, version: string, done: number, total: number): void {
+  private progress(
+    stage: GameStage,
+    base: Pick<GameStatus, 'instanceId' | 'version'>,
+    done: number,
+    total: number
+  ): void {
     if (this.status.stage !== stage) return
     const fraction = total > 0 ? Math.min(1, done / total) : 0
     // Totals grow as files are discovered; never let the bar slide backwards.
     const progress = Math.max(this.status.progress ?? 0, fraction)
     const detail = total > 0 ? `${formatBytes(done)} of ${formatBytes(total)}` : undefined
-    this.setStatus({ stage, version, progress, detail }, true)
+    this.setStatus({ ...base, stage, progress, detail }, true)
   }
 
   /** Throttled updates (progress) go out at most ten times a second. */
@@ -174,9 +205,9 @@ export class GameSession {
     this.hooks.onStatus(next)
   }
 
-  private fail(error: FriendlyError, version?: string): void {
+  private fail(error: FriendlyError, base: Pick<GameStatus, 'instanceId' | 'version'>): void {
     this.addLog([`[Firefly] ${error.title}: ${error.details.split('\n')[0]}`])
-    this.setStatus({ stage: 'error', version, error })
+    this.setStatus({ ...base, stage: 'error', error })
     this.closeLogFile()
   }
 

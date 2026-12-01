@@ -14,6 +14,19 @@ import { cleanFeed, NEWS_URL, type NewsFeed } from '../shared/news'
 import { mkdir } from 'fs/promises'
 import { fireflyPaths } from './game/paths'
 import { GameSession } from './game/session'
+import { listGameVersions } from './game/versions'
+import {
+  adoptTestLaunch,
+  createInstance,
+  deleteInstance,
+  duplicateInstance,
+  getInstance,
+  listInstances,
+  markPlayed,
+  openInstanceFolder
+} from './instances/store'
+import { cleanNewInstance, isValidId } from '../shared/instances'
+import { isBusy } from '../shared/game'
 
 let mainWindow: BrowserWindow | null = null
 
@@ -31,8 +44,15 @@ const game = new GameSession({
   onStatus: (status) => mainWindow?.webContents.send(IPC.gameStatus, status),
   onLog: (lines) => mainWindow?.webContents.send(IPC.gameLog, lines),
   hideWindow: () => mainWindow?.hide(),
-  showWindow: showMainWindow
+  showWindow: showMainWindow,
+  onLaunched: (id) => void markPlayed(id).catch(() => undefined)
 })
+
+/** True if this instance is being set up or played right now (so it mustn't be moved or deleted). */
+function inUse(id: string): boolean {
+  const status = game.getStatus()
+  return status.instanceId === id && isBusy(status.stage)
+}
 
 function createWindow(): void {
   mainWindow = new BrowserWindow({
@@ -147,9 +167,38 @@ function registerIpc(): void {
     return fromMainWindow(event) ? fetchNews() : null
   })
 
-  ipcMain.on(IPC.gameTestLaunch, (event) => {
-    if (fromMainWindow(event)) void game.testLaunch()
+  ipcMain.on(IPC.gameLaunch, async (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id)) return
+    const instance = await getInstance(id)
+    if (instance) void game.launch(instance)
   })
+
+  ipcMain.handle(IPC.instancesList, (event) => (fromMainWindow(event) ? listInstances() : []))
+
+  ipcMain.handle(IPC.instancesCreate, (event, raw: unknown) => {
+    if (!fromMainWindow(event)) throw new Error('Not allowed')
+    const input = cleanNewInstance(raw)
+    if (!input) throw new Error('That instance info looks wrong')
+    return createInstance(input)
+  })
+
+  ipcMain.handle(IPC.instancesDuplicate, (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id)) throw new Error('Not allowed')
+    if (inUse(id)) throw new Error('Close the game before duplicating this instance')
+    return duplicateInstance(id)
+  })
+
+  ipcMain.handle(IPC.instancesDelete, (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id)) throw new Error('Not allowed')
+    if (inUse(id)) throw new Error('Close the game before deleting this instance')
+    return deleteInstance(id)
+  })
+
+  ipcMain.on(IPC.instancesOpenFolder, (event, id: unknown) => {
+    if (fromMainWindow(event) && isValidId(id)) void openInstanceFolder(id)
+  })
+
+  ipcMain.handle(IPC.versionsList, (event) => (fromMainWindow(event) ? listGameVersions() : []))
 
   ipcMain.handle(IPC.gameGetStatus, (event) => {
     return fromMainWindow(event) ? game.getStatus() : { stage: 'idle' }
@@ -173,7 +222,7 @@ if (!app.requestSingleInstanceLock()) {
 } else {
   app.on('second-instance', showMainWindow)
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     electronApp.setAppUserModelId('com.ooushiidev.firefly')
 
     // F12 opens DevTools while developing; reload shortcuts are disabled in the real app.
@@ -182,6 +231,8 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     registerIpc()
+    // Turn the old Test launch world into a real instance (only does anything once).
+    await adoptTestLaunch().catch(() => undefined)
     createWindow()
   })
 
