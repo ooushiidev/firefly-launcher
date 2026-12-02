@@ -1,5 +1,5 @@
 import { createMinecraftProcessWatcher, launch, Version, type ResolvedVersion } from '@xmcl/core'
-import { installTask } from '@xmcl/installer'
+import { installLibrariesTask, installTask } from '@xmcl/installer'
 import type { ChildProcess } from 'child_process'
 import { createWriteStream, type WriteStream } from 'fs'
 import { mkdir } from 'fs/promises'
@@ -7,11 +7,19 @@ import { totalmem } from 'os'
 import { join } from 'path'
 import { isBusy, type FriendlyError, type GameStage, type GameStatus } from '../../shared/game'
 import type { Instance } from '../../shared/instances'
-import { instanceFolder } from '../instances/store'
+import { instanceFolder, updateInstance } from '../instances/store'
 import { crashError, toFriendlyError } from './errors'
 import { createLineSplitter, defaultMemoryMb, formatBytes, offlineUuid } from './helpers'
 import { ensureJava } from './java'
 import { fireflyPaths } from './paths'
+import {
+  addFabricApi,
+  ensureFabricProfile,
+  FABRIC_API_ID,
+  fabricVersionId,
+  hasFabricApi
+} from './fabric'
+import { rememberMod } from '../mods/installed'
 import { getMojangVersions } from './versions'
 
 /** Used until Microsoft sign-in arrives (step 1e). Offline names only work in singleplayer. */
@@ -71,7 +79,10 @@ export class GameSession {
 
       stage = 'downloading-game'
       this.setStatus({ ...base, stage, progress: 0, detail: 'Checking game files…' })
-      const version = await this.installVersion(instance.version, paths.shared, base)
+      let version = await this.installVersion(instance.version, paths.shared, base)
+      if (instance.loader === 'fabric') {
+        version = await this.installFabric(instance, paths.shared, base)
+      }
 
       stage = 'downloading-java'
       this.setStatus({ ...base, stage, progress: 0, detail: 'Checking Java…' })
@@ -107,6 +118,82 @@ export class GameSession {
     } catch (error) {
       this.note(`Stopped while ${stage}: ${error instanceof Error ? error.message : String(error)}`)
       this.fail(toFriendlyError(error, stage), base)
+    }
+  }
+
+  /**
+   * Sets up Fabric on top of the normal game: Fabric's version file, its libraries, and
+   * (once per Minecraft version) Fabric API in the mods folder. Works offline if it's all there.
+   */
+  private async installFabric(
+    instance: Instance,
+    shared: string,
+    base: Pick<GameStatus, 'instanceId' | 'version'>
+  ): Promise<ResolvedVersion> {
+    if (!instance.loaderVersion) throw new Error('This instance has no Fabric version saved')
+    this.setStatus({
+      ...base,
+      stage: 'downloading-game',
+      progress: 0,
+      detail: 'Setting up Fabric…'
+    })
+    let version: ResolvedVersion
+    try {
+      const id = await ensureFabricProfile(instance.version, instance.loaderVersion, shared)
+      version = await Version.parse(shared, id)
+      const libraries = installLibrariesTask(version)
+      await libraries.startAndWait({
+        onUpdate: () => this.progress('downloading-game', base, libraries.progress, libraries.total)
+      })
+      this.note(`Fabric ${instance.loaderVersion} ready`)
+    } catch (error) {
+      try {
+        version = await Version.parse(
+          shared,
+          fabricVersionId(instance.version, instance.loaderVersion)
+        )
+        this.note("Couldn't check Fabric for updates, using the files already downloaded")
+      } catch {
+        throw error
+      }
+    }
+
+    if (instance.autoFabricApi) await this.addFabricApi(instance)
+    return version
+  }
+
+  /** Adds Fabric API to the mods folder. Never blocks playing if it can't. */
+  private async addFabricApi(instance: Instance): Promise<void> {
+    const mods = join(instanceFolder(instance.id), 'mods')
+    try {
+      // Someone added their own already (and Firefly never added one): leave it be.
+      if (!instance.fabricApiFile && (await hasFabricApi(mods))) {
+        await updateInstance(instance.id, { autoFabricApi: false })
+        return
+      }
+      this.setStatus({
+        instanceId: instance.id,
+        version: instance.version,
+        stage: 'downloading-game',
+        detail: 'Adding Fabric API…'
+      })
+      const file = await addFabricApi(instance.version, mods, instance.fabricApiFile)
+      if (file) {
+        await updateInstance(instance.id, { autoFabricApi: false, fabricApiFile: file })
+        await rememberMod(
+          instance.id,
+          file,
+          { projectId: FABRIC_API_ID, title: 'Fabric API' },
+          instance.fabricApiFile
+        ).catch(() => undefined)
+        this.note(`Added ${file}`)
+      } else {
+        this.note(`Fabric API isn't out for ${instance.version} yet, so it was skipped`)
+      }
+    } catch (error) {
+      this.note(
+        `Couldn't add Fabric API this time (${error instanceof Error ? error.message : 'unknown'}), will try again next launch`
+      )
     }
   }
 

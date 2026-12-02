@@ -71,6 +71,34 @@ export function WardrobeIcon(props: IconProps): React.JSX.Element {
   )
 }
 
+/** A jigsaw piece, for mods. */
+export function ModsIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <path d="M10 3.5a2 2 0 0 1 4 0V6h4.5v4.5H16a2 2 0 0 0 0 4h2.5V19a1.5 1.5 0 0 1-1.5 1.5h-4.5V18a2 2 0 0 0-4 0v2.5H5A1.5 1.5 0 0 1 3.5 19v-4.5H6a2 2 0 0 0 0-4H3.5V7.5A1.5 1.5 0 0 1 5 6h5Z" />
+    </Outline>
+  )
+}
+
+/** A bin, for removing things. */
+export function TrashIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <path d="M4 6.5h16M9.5 6.5V4.5h5v2M6 6.5l1 13a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5l1-13M10 10.5v6M14 10.5v6" />
+    </Outline>
+  )
+}
+
+/** A chat bubble (stands in until the Discord logo is added). */
+export function ChatIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <path d="M4.5 5.5h15a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 3.5V17H4.5A1.5 1.5 0 0 1 3 15.5V7a1.5 1.5 0 0 1 1.5-1.5Z" />
+      <path d="M8 11.25h.01M12 11.25h.01M16 11.25h.01" strokeWidth="2.6" />
+    </Outline>
+  )
+}
+
 /** A paint brush. */
 export function ThemesIcon(props: IconProps): React.JSX.Element {
   return (

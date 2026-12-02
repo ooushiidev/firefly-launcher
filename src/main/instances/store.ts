@@ -9,7 +9,6 @@ import {
   sortInstances,
   uniqueId,
   type Instance,
-  type InstancePatch,
   type NewInstance
 } from '../../shared/instances'
 import { fireflyPaths } from '../game/paths'
@@ -68,9 +67,12 @@ export async function getInstance(id: string): Promise<Instance | null> {
   return isValidId(id) ? load(id) : null
 }
 
-export async function createInstance(input: NewInstance): Promise<Instance> {
+export async function createInstance(
+  input: NewInstance,
+  extra: Pick<Instance, 'loaderVersion' | 'autoFabricApi'> = {}
+): Promise<Instance> {
   const id = uniqueId(slugify(input.name), await takenIds())
-  const instance: Instance = { id, ...input, createdAt: Date.now() }
+  const instance: Instance = { id, ...input, ...extra, createdAt: Date.now() }
   await save(instance)
   return instance
 }
@@ -104,14 +106,22 @@ export async function openInstanceFolder(id: string): Promise<void> {
   await shell.openPath(folder)
 }
 
-/** Saves changes from the settings pop-up. The folder name never changes, only what's shown. */
-export async function updateInstance(id: string, patch: InstancePatch): Promise<Instance> {
+/** Changes to save. memoryMb: null and loaderVersion: null mean "remove it". */
+export type InstanceChanges = Partial<
+  Pick<Instance, 'name' | 'icon' | 'version' | 'loader' | 'autoFabricApi' | 'fabricApiFile'>
+> & { memoryMb?: number | null; loaderVersion?: string | null }
+
+/** Saves changes. The folder name never changes, only what's shown. */
+export async function updateInstance(id: string, changes: InstanceChanges): Promise<Instance> {
   const instance = await getInstance(id)
   if (!instance) throw new Error('That instance no longer exists')
-  const { memoryMb, ...rest } = patch
+  const { memoryMb, loaderVersion, ...rest } = changes
   const updated: Instance = { ...instance, ...rest }
   if (memoryMb === null) delete updated.memoryMb
   else if (memoryMb !== undefined) updated.memoryMb = memoryMb
+  if (loaderVersion === null) delete updated.loaderVersion
+  else if (loaderVersion !== undefined) updated.loaderVersion = loaderVersion
+  if (!updated.autoFabricApi) delete updated.autoFabricApi
   await save(updated)
   return updated
 }

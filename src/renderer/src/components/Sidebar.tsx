@@ -1,17 +1,20 @@
 import {
+  ChatIcon,
   CogIcon,
   FireflyMark,
   InstancesIcon,
+  ModsIcon,
   PlayerHead,
   SparklesIcon,
   ThemesIcon,
   WardrobeIcon
 } from './PixelIcons'
 
-export type ScreenId = 'instances' | 'wardrobe' | 'themes' | 'news' | 'settings'
+export type ScreenId = 'instances' | 'mods' | 'wardrobe' | 'themes' | 'news' | 'settings'
 
 const NAV: { id: ScreenId; label: string; icon: React.JSX.Element }[] = [
   { id: 'instances', label: 'Instances', icon: <InstancesIcon /> },
+  { id: 'mods', label: 'Mods', icon: <ModsIcon /> },
   { id: 'wardrobe', label: 'Wardrobe', icon: <WardrobeIcon /> },
   { id: 'themes', label: 'Themes', icon: <ThemesIcon /> },
   { id: 'news', label: "What's new", icon: <SparklesIcon /> }
@@ -53,6 +56,8 @@ export function Sidebar({ screen, onNavigate, newsUnread }: SidebarProps): React
         ))}
       </nav>
 
+      <CommunityLink />
+
       <div className="sidebar__footer">
         {/* Placeholder until Microsoft sign-in arrives in step 1e */}
         <div className="account" title="Accounts are coming in step 1e">
@@ -74,5 +79,34 @@ export function Sidebar({ screen, onNavigate, newsUnread }: SidebarProps): React
         </button>
       </div>
     </aside>
+  )
+}
+
+// The Discord logo isn't bundled with Firefly: drop the official one from discord.com/branding
+// into src/renderer/src/assets/discord.svg (or .png) and it's picked up automatically.
+const discordLogo = Object.values(
+  import.meta.glob<string>('../assets/discord.{svg,png}', {
+    eager: true,
+    query: '?url',
+    import: 'default'
+  })
+)[0]
+
+/** "Join our Discord": soft and see-through, brightens on hover, opens the invite. */
+function CommunityLink(): React.JSX.Element {
+  const ready = window.firefly.links.hasDiscord
+  return (
+    <button
+      type="button"
+      className="community"
+      onClick={() => window.firefly.links.openDiscord()}
+      aria-disabled={!ready}
+      title={ready ? 'Opens our Discord in your browser' : 'Discord invite coming soon'}
+    >
+      <span className="community__logo">
+        {discordLogo ? <img src={discordLogo} alt="" draggable={false} /> : <ChatIcon />}
+      </span>
+      Join our Discord
+    </button>
   )
 }

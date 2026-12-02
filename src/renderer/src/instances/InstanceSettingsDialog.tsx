@@ -15,6 +15,8 @@ import {
 import { Modal } from '../components/Modal'
 import { Lantern } from '../components/PixelIcons'
 import { IconPicker } from './IconPicker'
+import { LoaderPicker } from './LoaderPicker'
+import { InstanceModsTab } from '../mods/InstanceModsTab'
 import { useVersions, VersionPicker } from './VersionPicker'
 
 type Tab = 'general' | 'version' | 'mods' | 'resourcepacks' | 'screenshots'
@@ -74,10 +76,10 @@ export function InstanceSettingsDialog({
           {tab === 'general' && <GeneralTab instance={instance} save={save} />}
           {tab === 'version' && <VersionTab instance={instance} locked={locked} save={save} />}
           {tab === 'mods' && (
-            <ComingSoon
+            <InstanceModsTab
               instance={instance}
-              folder="mods"
-              text="Browse and install mods right here, straight from Modrinth. Fabric arrives first."
+              locked={locked}
+              onSwitchToFabric={() => void save({ loader: 'fabric' }, 'Switched to Fabric 🧵')}
             />
           )}
           {tab === 'resourcepacks' && (
@@ -162,7 +164,14 @@ function GeneralTab({ instance, save }: { instance: Instance; save: Save }): Rea
 
       <dl className="info-grid">
         <Info label="Version" value={instance.version} />
-        <Info label="Loader" value={instance.loader === 'fabric' ? 'Fabric' : 'Vanilla'} />
+        <Info
+          label="Loader"
+          value={
+            instance.loader === 'fabric'
+              ? `Fabric ${instance.loaderVersion ?? ''}`.trim()
+              : 'Vanilla'
+          }
+        />
         <Info label="Playtime" value={formatPlaytime(instance.playtimeMs)} />
         <Info
           label="Last played"
@@ -274,10 +283,12 @@ function VersionTab({
     }
   }
 
+  const [failed, setFailed] = useState(false)
   const change = async (): Promise<void> => {
     if (!picked) return
     setSaving(true)
-    await save({ version: picked.id }, `Switched to ${picked.id}`)
+    setFailed(false)
+    setFailed(!(await save({ version: picked.id }, `Switched to ${picked.id}`)))
     setSaving(false)
   }
 
@@ -323,7 +334,17 @@ function VersionTab({
         </div>
       )}
 
+      <LoaderSection instance={instance} locked={locked} current={current} save={save} />
+
       {locked && <p className="soft-note">Close the game before changing version.</p>}
+
+      {failed && (
+        <p className="soft-note soft-note--problem">
+          {instance.loader === 'fabric'
+            ? 'Couldn’t switch. Fabric might not support that version yet, or the internet’s down.'
+            : 'Couldn’t switch version. Try again?'}
+        </p>
+      )}
 
       {changed && (
         <div className="settings__save">
@@ -336,6 +357,88 @@ function VersionTab({
             {saving ? 'Switching…' : `Switch to ${picked?.id}`}
           </button>
         </div>
+      )}
+    </div>
+  )
+}
+
+function LoaderSection({
+  instance,
+  locked,
+  current,
+  save
+}: {
+  instance: Instance
+  locked: boolean
+  current?: GameVersion
+  save: Save
+}): React.JSX.Element {
+  const [working, setWorking] = useState(false)
+  const [problem, setProblem] = useState(false)
+  const [latest, setLatest] = useState<string | null | 'checking'>('checking')
+
+  // Look up the newest Fabric so the Update button only shows when there's something newer.
+  useEffect(() => {
+    if (instance.loader !== 'fabric') return
+    setLatest('checking')
+    void window.firefly.fabric.latest(instance.version).then(setLatest)
+  }, [instance.loader, instance.version])
+
+  const run = async (patch: InstancePatch, message: string): Promise<void> => {
+    setWorking(true)
+    setProblem(false)
+    setProblem(!(await save(patch, message)))
+    setWorking(false)
+  }
+
+  const newer =
+    instance.loader === 'fabric' &&
+    typeof latest === 'string' &&
+    latest !== 'checking' &&
+    latest !== instance.loaderVersion
+
+  return (
+    <div className="settings__stack">
+      <LoaderPicker
+        value={instance.loader}
+        version={current}
+        onChange={(loader) => {
+          if (loader === instance.loader || working || locked) return
+          void run(
+            { loader },
+            loader === 'fabric' ? 'Switched to Fabric 🧵' : 'Switched to Vanilla'
+          )
+        }}
+      />
+      {instance.loader === 'vanilla' && (
+        <p className="field__hint">Heads up: mods only load on Fabric.</p>
+      )}
+      {instance.loader === 'fabric' && (
+        <div className="soft-note">
+          <p>
+            Fabric <strong>{instance.loaderVersion ?? 'unknown'}</strong>
+            {latest === 'checking' && ' · checking for updates…'}
+            {latest === null && ' · couldn’t check for updates'}
+            {typeof latest === 'string' && latest !== 'checking' && !newer && ' · up to date ✓'}
+          </p>
+          {newer && (
+            <div className="settings__save settings__save--left">
+              <button
+                type="button"
+                className="play-button play-button--small"
+                disabled={working || locked}
+                onClick={() => void run({ updateFabric: true }, `Fabric updated to ${latest}`)}
+              >
+                {working ? 'Updating…' : `Update Fabric to ${latest}`}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+      {problem && (
+        <p className="soft-note soft-note--problem">
+          Couldn’t reach Fabric just now. Check your internet and try again.
+        </p>
       )}
     </div>
   )

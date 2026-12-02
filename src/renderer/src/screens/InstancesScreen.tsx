@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { isBusy } from '../../../shared/game'
 import type { Instance } from '../../../shared/instances'
 import { Campfire, PlusIcon } from '../components/PixelIcons'
@@ -54,13 +55,6 @@ export function InstancesScreen(): React.JSX.Element {
       </div>
 
       <div className="instance-grid">
-        <button type="button" className="new-instance" onClick={() => setCreating(true)}>
-          <span className="new-instance__icon">
-            <PlusIcon />
-          </span>
-          New instance
-        </button>
-
         {instances?.map((instance) => (
           <InstanceCard
             key={instance.id}
@@ -79,7 +73,8 @@ export function InstancesScreen(): React.JSX.Element {
             <div>
               <p className="empty-note__title">No instances yet</p>
               <p className="empty-note__text">
-                Make your first one to get the fire going. Name it, pick a version, and you’re set.
+                Press the <strong>+</strong> in the corner to make your first one. Name it, pick a
+                version, and you’re set.
               </p>
             </div>
           </div>
@@ -92,6 +87,20 @@ export function InstancesScreen(): React.JSX.Element {
         instanceName={active?.name}
         onRetry={() => status.instanceId && launch(status.instanceId)}
       />
+
+      {/* The little + bubble in the corner, for making a new instance */}
+      {createPortal(
+        <button
+          type="button"
+          className="fab"
+          onClick={() => setCreating(true)}
+          aria-label="New instance"
+        >
+          <PlusIcon />
+          <span className="fab__label">New instance</span>
+        </button>,
+        document.body
+      )}
 
       {creating && (
         <NewInstanceDialog

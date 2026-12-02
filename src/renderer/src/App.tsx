@@ -4,6 +4,7 @@ import { TitleBar } from './components/TitleBar'
 import { ForestScene } from './components/ForestScene'
 import { Particles } from './components/Particles'
 import { InstancesScreen } from './screens/InstancesScreen'
+import { ModsScreen } from './screens/ModsScreen'
 import { ThemesScreen } from './screens/ThemesScreen'
 import { WhatsNewScreen } from './screens/WhatsNewScreen'
 import { useNews } from './news/useNews'
@@ -39,6 +40,7 @@ function App(): React.JSX.Element {
 
         <main className="app__content">
           {screen === 'instances' && <InstancesScreen />}
+          {screen === 'mods' && <ModsScreen />}
           {screen === 'wardrobe' && (
             <ComingSoonScreen
               id="wardrobe"

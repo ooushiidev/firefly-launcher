@@ -1,5 +1,6 @@
 import type { GameStatus } from './game'
 import type { GameVersion, Instance, InstancePatch, NewInstance } from './instances'
+import type { AddModsResult, InstalledMod, ModSearch, ModSearchResult } from './mods'
 import type { NewsFeed } from './news'
 
 // Channel names shared by the main process and the preload bridge.
@@ -27,6 +28,15 @@ export const IPC = {
   instancesSize: 'instances:size',
   instancesOpenSubfolder: 'instances:open-subfolder',
   systemMemory: 'system:memory',
+  fabricLatest: 'fabric:latest',
+  modsSearch: 'mods:search',
+  modsSupported: 'mods:supported',
+  modsList: 'mods:list',
+  modsAdd: 'mods:add',
+  modsSetEnabled: 'mods:set-enabled',
+  modsRemove: 'mods:remove',
+  openModrinth: 'mods:open-modrinth',
+  openDiscord: 'links:open-discord',
   versionsList: 'versions:list'
 } as const
 
@@ -75,6 +85,34 @@ export interface FireflyApi {
   system: {
     /** The PC's memory, and what Firefly picks for "Auto", in MB. */
     memory: () => Promise<{ totalMb: number; autoMb: number }>
+  }
+  fabric: {
+    /** The newest stable Fabric loader for a Minecraft version, or null if unavailable/offline. */
+    latest: (minecraftVersion: string) => Promise<string | null>
+  }
+  mods: {
+    /** Searches Fabric mods on Modrinth. Throws if Modrinth can't be reached. */
+    search: (search: ModSearch) => Promise<ModSearchResult>
+    /** Every Minecraft version a mod has a Fabric build for. */
+    supported: (projectId: string) => Promise<string[]>
+    list: (instanceId: string) => Promise<InstalledMod[]>
+    /** Adds mods (and anything they need). titles: names to show, keyed by project id. */
+    add: (
+      instanceId: string,
+      projectIds: string[],
+      titles: Record<string, string>
+    ) => Promise<AddModsResult>
+    setEnabled: (instanceId: string, file: string, enabled: boolean) => Promise<void>
+    /** Sends a mod to the Recycle Bin. */
+    remove: (instanceId: string, file: string) => Promise<void>
+    /** Opens a mod's page on modrinth.com in the browser. */
+    openPage: (slug: string) => void
+  }
+  links: {
+    /** Opens the community Discord invite in the browser (if one is set). */
+    openDiscord: () => void
+    /** True if a Discord invite link has been set. */
+    hasDiscord: boolean
   }
   versions: {
     /** Every Minecraft version from Mojang, newest first. Throws if Mojang can't be reached. */

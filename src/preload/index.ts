@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { GameStatus } from '../shared/game'
 import { IPC, type FireflyApi } from '../shared/ipc'
+import { DISCORD_INVITE, isDiscordInvite } from '../shared/links'
 
 /** Listen to a channel from the main process; returns a function that stops listening. */
 function subscribe<T>(channel: string, callback: (value: T) => void): () => void {
@@ -43,6 +44,24 @@ const firefly: FireflyApi = {
   },
   system: {
     memory: () => ipcRenderer.invoke(IPC.systemMemory)
+  },
+  fabric: {
+    latest: (version) => ipcRenderer.invoke(IPC.fabricLatest, version)
+  },
+  mods: {
+    search: (search) => ipcRenderer.invoke(IPC.modsSearch, search),
+    supported: (projectId) => ipcRenderer.invoke(IPC.modsSupported, projectId),
+    list: (instanceId) => ipcRenderer.invoke(IPC.modsList, instanceId),
+    add: (instanceId, projectIds, titles) =>
+      ipcRenderer.invoke(IPC.modsAdd, instanceId, projectIds, titles),
+    setEnabled: (instanceId, file, enabled) =>
+      ipcRenderer.invoke(IPC.modsSetEnabled, instanceId, file, enabled),
+    remove: (instanceId, file) => ipcRenderer.invoke(IPC.modsRemove, instanceId, file),
+    openPage: (slug) => ipcRenderer.send(IPC.openModrinth, slug)
+  },
+  links: {
+    openDiscord: () => ipcRenderer.send(IPC.openDiscord),
+    hasDiscord: isDiscordInvite(DISCORD_INVITE)
   },
   versions: {
     list: () => ipcRenderer.invoke(IPC.versionsList)

@@ -28,6 +28,12 @@ export interface Instance {
   memoryMb?: number
   /** Total time played, counted since 1 Dec 2026 */
   playtimeMs?: number
+  /** Fabric loader version, locked in when Fabric was picked (e.g. "0.16.10") */
+  loaderVersion?: string
+  /** True until Fabric API has been added for this instance's version */
+  autoFabricApi?: boolean
+  /** The Fabric API file Firefly added, so it can be swapped when updating */
+  fabricApiFile?: string
 }
 
 export interface NewInstance {
@@ -127,7 +133,13 @@ export function cleanSavedInstance(id: string, raw: unknown): Instance | null {
     createdAt: number(r.createdAt) ?? Date.now(),
     lastPlayed: number(r.lastPlayed),
     memoryMb: number(r.memoryMb),
-    playtimeMs: number(r.playtimeMs)
+    playtimeMs: number(r.playtimeMs),
+    loaderVersion: isLoaderVersion(r.loaderVersion) ? r.loaderVersion : undefined,
+    autoFabricApi: r.autoFabricApi === true ? true : undefined,
+    fabricApiFile:
+      typeof r.fabricApiFile === 'string' && /^[\w.+-]+\.jar$/.test(r.fabricApiFile)
+        ? r.fabricApiFile
+        : undefined
   }
 }
 
@@ -138,11 +150,21 @@ export function sortInstances(list: Instance[]): Instance[] {
   )
 }
 
-/** Changes from the settings pop-up. memoryMb: null means "back to Auto". */
+/** Fabric loader versions look like "0.16.10" or "0.17.0-beta.1". */
+export function isLoaderVersion(value: unknown): value is string {
+  return typeof value === 'string' && /^[\w.+-]{1,40}$/.test(value)
+}
+
+/**
+ * Changes from the settings pop-up. memoryMb: null means "back to Auto".
+ * updateFabric: true means "move to the newest Fabric loader for this version".
+ */
 export interface InstancePatch {
   name?: string
   icon?: InstanceIcon
   version?: string
+  loader?: Loader
+  updateFabric?: true
   memoryMb?: number | null
 }
 
@@ -167,6 +189,15 @@ export function cleanInstancePatch(raw: unknown): InstancePatch | null {
   if ('version' in r) {
     if (typeof r.version !== 'string' || !/^[\w.\- ]{1,64}$/.test(r.version)) return null
     patch.version = r.version
+  }
+  if ('loader' in r) {
+    const loader = LOADERS.find((l) => l === r.loader)
+    if (!loader) return null
+    patch.loader = loader
+  }
+  if ('updateFabric' in r) {
+    if (r.updateFabric !== true) return null
+    patch.updateFabric = true
   }
   if ('memoryMb' in r) {
     if (r.memoryMb === null) patch.memoryMb = null

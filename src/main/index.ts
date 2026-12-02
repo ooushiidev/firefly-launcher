@@ -14,6 +14,12 @@ import { cleanFeed, NEWS_URL, type NewsFeed } from '../shared/news'
 import { mkdir } from 'fs/promises'
 import { fireflyPaths } from './game/paths'
 import { GameSession } from './game/session'
+import { latestFabricLoader } from './game/fabric'
+import { applySettings, createWithLoader } from './instances/settings'
+import { addMods, listMods, removeMod, setModEnabled } from './mods/installed'
+import { searchMods, supportedGameVersions } from './mods/modrinth'
+import { cleanModSearch, isModFile, isProjectId } from '../shared/mods'
+import { DISCORD_INVITE, isDiscordInvite } from '../shared/links'
 import { listGameVersions } from './game/versions'
 import { totalmem } from 'os'
 import { defaultMemoryMb } from './game/helpers'
@@ -23,9 +29,7 @@ import {
   instanceSize,
   isSubfolder,
   openInstanceSubfolder,
-  updateInstance,
   adoptTestLaunch,
-  createInstance,
   deleteInstance,
   duplicateInstance,
   getInstance,
@@ -188,7 +192,7 @@ function registerIpc(): void {
     if (!fromMainWindow(event)) throw new Error('Not allowed')
     const input = cleanNewInstance(raw)
     if (!input) throw new Error('That instance info looks wrong')
-    return createInstance(input)
+    return createWithLoader(input)
   })
 
   ipcMain.handle(IPC.instancesDuplicate, (event, id: unknown) => {
@@ -211,8 +215,10 @@ function registerIpc(): void {
     if (!fromMainWindow(event) || !isValidId(id)) throw new Error('Not allowed')
     const patch = cleanInstancePatch(raw)
     if (!patch) throw new Error('Those changes look wrong')
-    if (patch.version && inUse(id)) throw new Error('Close the game before changing version')
-    return updateInstance(id, patch)
+    if ((patch.version || patch.loader || patch.updateFabric) && inUse(id)) {
+      throw new Error('Close the game before changing version')
+    }
+    return applySettings(id, patch)
   })
 
   ipcMain.handle(IPC.instancesBackupWorlds, (event, id: unknown) => {
@@ -237,6 +243,78 @@ function registerIpc(): void {
     return fromMainWindow(event)
       ? { totalMb: Math.floor(total / 1024 / 1024), autoMb: defaultMemoryMb(total) }
       : { totalMb: 0, autoMb: 0 }
+  })
+
+  ipcMain.handle(IPC.fabricLatest, async (event, version: unknown) => {
+    if (
+      !fromMainWindow(event) ||
+      typeof version !== 'string' ||
+      !/^[\w.\- ]{1,64}$/.test(version)
+    ) {
+      return null
+    }
+    return latestFabricLoader(version).catch(() => null)
+  })
+
+  ipcMain.handle(IPC.modsSearch, (event, raw: unknown) => {
+    const search = cleanModSearch(raw)
+    if (!fromMainWindow(event) || !search) throw new Error('Not allowed')
+    return searchMods(search)
+  })
+
+  ipcMain.handle(IPC.modsSupported, (event, projectId: unknown) => {
+    if (!fromMainWindow(event) || !isProjectId(projectId)) throw new Error('Not allowed')
+    return supportedGameVersions(projectId)
+  })
+
+  ipcMain.handle(IPC.modsList, (event, id: unknown) => {
+    return fromMainWindow(event) && isValidId(id) ? listMods(id) : []
+  })
+
+  ipcMain.handle(IPC.modsAdd, async (event, id: unknown, ids: unknown, titles: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id) || !Array.isArray(ids)) {
+      throw new Error('Not allowed')
+    }
+    const instance = await getInstance(id)
+    if (!instance) throw new Error('That instance no longer exists')
+    const names: Record<string, string> = {}
+    if (titles && typeof titles === 'object') {
+      for (const [key, value] of Object.entries(titles as Record<string, unknown>)) {
+        if (isProjectId(key) && typeof value === 'string') names[key] = value.slice(0, 100)
+      }
+    }
+    return addMods(instance, ids.filter(isProjectId), names)
+  })
+
+  ipcMain.handle(IPC.modsSetEnabled, (event, id: unknown, file: unknown, enabled: unknown) => {
+    if (
+      !fromMainWindow(event) ||
+      !isValidId(id) ||
+      !isModFile(file) ||
+      typeof enabled !== 'boolean'
+    ) {
+      throw new Error('Not allowed')
+    }
+    if (inUse(id)) throw new Error('Close the game before switching mods on or off')
+    return setModEnabled(id, file, enabled)
+  })
+
+  ipcMain.handle(IPC.modsRemove, (event, id: unknown, file: unknown) => {
+    if (!fromMainWindow(event) || !isValidId(id) || !isModFile(file)) throw new Error('Not allowed')
+    if (inUse(id)) throw new Error('Close the game before removing mods')
+    return removeMod(id, file)
+  })
+
+  ipcMain.on(IPC.openModrinth, (event, slug: unknown) => {
+    if (fromMainWindow(event) && typeof slug === 'string' && /^[\w-]{1,80}$/.test(slug)) {
+      void shell.openExternal(`https://modrinth.com/mod/${slug}`)
+    }
+  })
+
+  ipcMain.on(IPC.openDiscord, (event) => {
+    if (fromMainWindow(event) && isDiscordInvite(DISCORD_INVITE)) {
+      void shell.openExternal(DISCORD_INVITE)
+    }
   })
 
   ipcMain.handle(IPC.versionsList, (event) => (fromMainWindow(event) ? listGameVersions() : []))

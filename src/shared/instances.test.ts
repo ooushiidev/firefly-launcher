@@ -71,6 +71,26 @@ describe('cleanNewInstance', () => {
 })
 
 describe('cleanSavedInstance', () => {
+  it('keeps Fabric details, and drops odd ones', () => {
+    const good = cleanSavedInstance('w', {
+      name: 'W',
+      version: '1.21.4',
+      loader: 'fabric',
+      loaderVersion: '0.16.10',
+      fabricApiFile: 'fabric-api-0.119.0+1.21.4.jar'
+    })
+    expect(good?.loaderVersion).toBe('0.16.10')
+    expect(good?.fabricApiFile).toBe('fabric-api-0.119.0+1.21.4.jar')
+    const bad = cleanSavedInstance('w', {
+      name: 'W',
+      version: '1',
+      loaderVersion: '../x y',
+      fabricApiFile: '../evil.jar'
+    })
+    expect(bad?.loaderVersion).toBeUndefined()
+    expect(bad?.fabricApiFile).toBeUndefined()
+  })
+
   it('fills in sensible defaults for odd files', () => {
     const result = cleanSavedInstance('w', { name: 'World', version: '26.3', icon: 'nope' })
     expect(result?.icon).toBe('grass')
@@ -115,6 +135,10 @@ describe('cleanInstancePatch', () => {
       memoryMb: 4096
     })
     expect(cleanInstancePatch({ memoryMb: null })).toEqual({ memoryMb: null })
+    expect(cleanInstancePatch({ loader: 'fabric', updateFabric: true })).toEqual({
+      loader: 'fabric',
+      updateFabric: true
+    })
   })
   it('rejects bad changes', () => {
     expect(cleanInstancePatch({ name: '   ' })).toBeNull()
@@ -122,6 +146,8 @@ describe('cleanInstancePatch', () => {
     expect(cleanInstancePatch({ icon: 'bomb' })).toBeNull()
     expect(cleanInstancePatch({ version: '../x' })).toBeNull()
     expect(cleanInstancePatch({})).toBeNull()
+    expect(cleanInstancePatch({ loader: 'forge' })).toBeNull()
+    expect(cleanInstancePatch({ updateFabric: 'yes' })).toBeNull()
   })
 })
 

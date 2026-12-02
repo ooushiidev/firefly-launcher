@@ -20,10 +20,11 @@ export function Modal({
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
+    // Start in the first text box if there is one, otherwise on the pop-up itself.
     const first = panel.current?.querySelector<HTMLElement>(
-      'input, select, button:not([data-modal-back])'
+      'input[type="text"], input:not([type]), select'
     )
-    first?.focus()
+    ;(first ?? panel.current)?.focus()
     const onKey = (e: KeyboardEvent): void => {
       if (e.key === 'Escape') onClose()
     }
@@ -47,6 +48,7 @@ export function Modal({
         className={`modal${wide ? ' modal--wide' : ''}`}
         role="dialog"
         aria-modal="true"
+        tabIndex={-1}
         aria-labelledby="modal-title"
       >
         <div className="modal__head">
