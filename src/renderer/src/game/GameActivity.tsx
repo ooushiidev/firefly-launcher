@@ -76,9 +76,22 @@ export function GameActivity({
           <p className="activity__error-title">{status.error.title}</p>
           <p className="activity__error-text">{status.error.message}</p>
           <div className="activity__buttons">
-            <button type="button" className="play-button play-button--small" onClick={onRetry}>
-              Try again
-            </button>
+            {status.error.action === 'sign-in' ? (
+              <button
+                type="button"
+                className="play-button play-button--small"
+                onClick={async () => {
+                  const result = await window.firefly.accounts.signIn()
+                  if (result.ok) onRetry()
+                }}
+              >
+                Sign in
+              </button>
+            ) : (
+              <button type="button" className="play-button play-button--small" onClick={onRetry}>
+                Try again
+              </button>
+            )}
             <button
               type="button"
               className={`soft-button${copied ? ' soft-button--done' : ''}`}

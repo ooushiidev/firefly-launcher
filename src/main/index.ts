@@ -7,6 +7,7 @@ import {
   type IpcMainEvent,
   type IpcMainInvokeEvent
 } from 'electron'
+import icon from '../../resources/icon.png?asset'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { IPC } from '../shared/ipc'
@@ -20,6 +21,12 @@ import { addMods, listMods, removeMod, setModEnabled } from './mods/installed'
 import { searchMods, supportedGameVersions } from './mods/modrinth'
 import { cleanModSearch, isModFile, isProjectId } from '../shared/mods'
 import { DISCORD_INVITE, isDiscordInvite } from '../shared/links'
+import { readSettings, writeSettings } from './launcher/settings'
+import { cleanSettings } from '../shared/settings'
+import { isAccountId } from '../shared/accounts'
+import { signIn } from './accounts/service'
+import { accountsState, removeAccount, setActiveAccount } from './accounts/store'
+import { checkForUpdates, getUpdateState, installUpdate, startUpdater } from './launcher/updater'
 import { listGameVersions } from './game/versions'
 import { totalmem } from 'os'
 import { defaultMemoryMb } from './game/helpers'
@@ -75,6 +82,7 @@ function createWindow(): void {
     minHeight: 620,
     show: false,
     frame: false, // Firefly draws its own cosy title bar
+    icon, // the firefly logo in the taskbar
     backgroundColor: '#241F14', // matches the app background, so no white flash on open
     title: 'Firefly Launcher',
     autoHideMenuBar: true,
@@ -317,6 +325,56 @@ function registerIpc(): void {
     }
   })
 
+  ipcMain.handle(IPC.settingsGet, (event) => (fromMainWindow(event) ? readSettings() : {}))
+  ipcMain.handle(IPC.settingsSet, (event, raw: unknown) => {
+    if (!fromMainWindow(event)) throw new Error('Not allowed')
+    return writeSettings(cleanSettings(raw))
+  })
+  ipcMain.handle(IPC.appVersion, (event) => (fromMainWindow(event) ? app.getVersion() : ''))
+  ipcMain.on(IPC.openLogs, async (event) => {
+    if (!fromMainWindow(event)) return
+    const { logs } = fireflyPaths()
+    await mkdir(logs, { recursive: true })
+    void shell.openPath(logs)
+  })
+  ipcMain.handle(IPC.updatesGet, (event) => (fromMainWindow(event) ? getUpdateState() : null))
+  ipcMain.on(IPC.updatesCheck, (event) => {
+    if (fromMainWindow(event)) checkForUpdates()
+  })
+  ipcMain.on(IPC.updatesInstall, (event) => {
+    if (fromMainWindow(event)) installUpdate()
+  })
+
+  const accountsChanged = async (): Promise<void> => {
+    mainWindow?.webContents.send(IPC.accountsChanged, await accountsState())
+  }
+  ipcMain.handle(IPC.accountsGet, (event) =>
+    fromMainWindow(event) ? accountsState() : { accounts: [], activeId: null }
+  )
+  let signingIn = false
+  ipcMain.handle(IPC.accountsSignIn, async (event) => {
+    if (!fromMainWindow(event)) throw new Error('Not allowed')
+    if (signingIn) return { ok: false, cancelled: true }
+    signingIn = true
+    try {
+      const result = await signIn(mainWindow)
+      if (result.ok) await accountsChanged()
+      return result
+    } finally {
+      signingIn = false
+    }
+  })
+  ipcMain.handle(IPC.accountsSwitch, async (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isAccountId(id)) throw new Error('Not allowed')
+    await setActiveAccount(id)
+    await accountsChanged()
+  })
+  ipcMain.handle(IPC.accountsSignOut, async (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isAccountId(id)) throw new Error('Not allowed')
+    await removeAccount(id)
+    await accountsChanged()
+  })
+
   ipcMain.handle(IPC.versionsList, (event) => (fromMainWindow(event) ? listGameVersions() : []))
 
   ipcMain.handle(IPC.gameGetStatus, (event) => {
@@ -353,6 +411,7 @@ if (!app.requestSingleInstanceLock()) {
     // Turn the old Test launch world into a real instance (only does anything once).
     await adoptTestLaunch().catch(() => undefined)
     createWindow()
+    startUpdater((state) => mainWindow?.webContents.send(IPC.updatesStatus, state))
   })
 
   app.on('window-all-closed', () => {

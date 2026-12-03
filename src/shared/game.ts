@@ -8,6 +8,8 @@ export interface FriendlyError {
   title: string
   message: string
   details: string
+  /** A button that fixes it, e.g. signing in */
+  action?: 'sign-in'
 }
 
 export interface GameStatus {

@@ -1,6 +1,9 @@
+import type { AccountsState, SignInResult } from './accounts'
 import type { GameStatus } from './game'
 import type { GameVersion, Instance, InstancePatch, NewInstance } from './instances'
 import type { AddModsResult, InstalledMod, ModSearch, ModSearchResult } from './mods'
+import type { LauncherSettings } from './settings'
+import type { UpdateState } from './updates'
 import type { NewsFeed } from './news'
 
 // Channel names shared by the main process and the preload bridge.
@@ -37,6 +40,19 @@ export const IPC = {
   modsRemove: 'mods:remove',
   openModrinth: 'mods:open-modrinth',
   openDiscord: 'links:open-discord',
+  settingsGet: 'settings:get',
+  settingsSet: 'settings:set',
+  appVersion: 'app:version',
+  openLogs: 'app:open-logs',
+  updatesGet: 'updates:get',
+  updatesCheck: 'updates:check',
+  updatesInstall: 'updates:install',
+  updatesStatus: 'updates:status',
+  accountsGet: 'accounts:get',
+  accountsSignIn: 'accounts:sign-in',
+  accountsSwitch: 'accounts:switch',
+  accountsSignOut: 'accounts:sign-out',
+  accountsChanged: 'accounts:changed',
   versionsList: 'versions:list'
 } as const
 
@@ -80,7 +96,7 @@ export interface FireflyApi {
     backupWorlds: (id: string) => Promise<string | null>
     /** Size on disk in bytes. */
     size: (id: string) => Promise<number>
-    openSubfolder: (id: string, folder: 'mods' | 'resourcepacks' | 'screenshots') => void
+    openSubfolder: (id: string, folder: 'mods' | 'screenshots') => void
   }
   system: {
     /** The PC's memory, and what Firefly picks for "Auto", in MB. */
@@ -107,6 +123,32 @@ export interface FireflyApi {
     remove: (instanceId: string, file: string) => Promise<void>
     /** Opens a mod's page on modrinth.com in the browser. */
     openPage: (slug: string) => void
+  }
+  launcher: {
+    getSettings: () => Promise<LauncherSettings>
+    setSettings: (settings: LauncherSettings) => Promise<LauncherSettings>
+    /** Firefly's version, e.g. "0.1.0" */
+    version: () => Promise<string>
+    /** Opens Firefly's logs folder in File Explorer. */
+    openLogs: () => void
+  }
+  updates: {
+    get: () => Promise<UpdateState>
+    check: () => void
+    /** Restarts Firefly to install a downloaded update. */
+    install: () => void
+    /** Returns a function that stops listening. */
+    onStatus: (callback: (state: UpdateState) => void) => () => void
+  }
+  accounts: {
+    /** Signed-in accounts (names, ids, skins: never tokens) */
+    get: () => Promise<AccountsState>
+    /** Opens the Microsoft login pop-up and adds the account. */
+    signIn: () => Promise<SignInResult>
+    switchTo: (id: string) => Promise<void>
+    signOut: (id: string) => Promise<void>
+    /** Returns a function that stops listening. */
+    onChange: (callback: (state: AccountsState) => void) => () => void
   }
   links: {
     /** Opens the community Discord invite in the browser (if one is set). */

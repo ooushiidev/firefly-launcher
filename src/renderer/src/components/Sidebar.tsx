@@ -1,14 +1,15 @@
 import {
   ChatIcon,
   CogIcon,
-  FireflyMark,
   InstancesIcon,
   ModsIcon,
-  PlayerHead,
   SparklesIcon,
   ThemesIcon,
   WardrobeIcon
 } from './PixelIcons'
+
+import logo from '../assets/logo.png'
+import { AccountButton } from '../accounts/AccountButton'
 
 export type ScreenId = 'instances' | 'mods' | 'wardrobe' | 'themes' | 'news' | 'settings'
 
@@ -33,7 +34,7 @@ export function Sidebar({ screen, onNavigate, newsUnread }: SidebarProps): React
       {/* The logo area doubles as a handle for dragging the window around */}
       <div className="sidebar__brand" onDoubleClick={() => window.firefly.window.toggleMaximize()}>
         <span className="sidebar__badge">
-          <FireflyMark />
+          <img className="sidebar__logo" src={logo} alt="" draggable={false} />
         </span>
         <span className="sidebar__name">Firefly</span>
       </div>
@@ -59,14 +60,7 @@ export function Sidebar({ screen, onNavigate, newsUnread }: SidebarProps): React
       <CommunityLink />
 
       <div className="sidebar__footer">
-        {/* Placeholder until Microsoft sign-in arrives in step 1e */}
-        <div className="account" title="Accounts are coming in step 1e">
-          <PlayerHead />
-          <span className="account__text">
-            <span className="account__name">Not signed in</span>
-            <span className="account__status">Offline</span>
-          </span>
-        </div>
+        <AccountButton />
 
         <button
           type="button"

@@ -1,5 +1,7 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type { GameStatus } from '../shared/game'
+import type { UpdateState } from '../shared/updates'
+import type { AccountsState } from '../shared/accounts'
 import { IPC, type FireflyApi } from '../shared/ipc'
 import { DISCORD_INVITE, isDiscordInvite } from '../shared/links'
 
@@ -58,6 +60,25 @@ const firefly: FireflyApi = {
       ipcRenderer.invoke(IPC.modsSetEnabled, instanceId, file, enabled),
     remove: (instanceId, file) => ipcRenderer.invoke(IPC.modsRemove, instanceId, file),
     openPage: (slug) => ipcRenderer.send(IPC.openModrinth, slug)
+  },
+  launcher: {
+    getSettings: () => ipcRenderer.invoke(IPC.settingsGet),
+    setSettings: (settings) => ipcRenderer.invoke(IPC.settingsSet, settings),
+    version: () => ipcRenderer.invoke(IPC.appVersion),
+    openLogs: () => ipcRenderer.send(IPC.openLogs)
+  },
+  updates: {
+    get: () => ipcRenderer.invoke(IPC.updatesGet),
+    check: () => ipcRenderer.send(IPC.updatesCheck),
+    install: () => ipcRenderer.send(IPC.updatesInstall),
+    onStatus: (callback) => subscribe<UpdateState>(IPC.updatesStatus, callback)
+  },
+  accounts: {
+    get: () => ipcRenderer.invoke(IPC.accountsGet),
+    signIn: () => ipcRenderer.invoke(IPC.accountsSignIn),
+    switchTo: (id) => ipcRenderer.invoke(IPC.accountsSwitch, id),
+    signOut: (id) => ipcRenderer.invoke(IPC.accountsSignOut, id),
+    onChange: (callback) => subscribe<AccountsState>(IPC.accountsChanged, callback)
   },
   links: {
     openDiscord: () => ipcRenderer.send(IPC.openDiscord),

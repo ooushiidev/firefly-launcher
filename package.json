@@ -28,7 +28,8 @@
   "dependencies": {
     "@electron-toolkit/utils": "^4.0.0",
     "@xmcl/core": "2.15.1",
-    "@xmcl/installer": "6.1.2"
+    "@xmcl/installer": "6.1.2",
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@electron-toolkit/tsconfig": "^2.0.0",

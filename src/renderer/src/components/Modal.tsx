@@ -9,12 +9,15 @@ export function Modal({
   title,
   onClose,
   children,
-  wide = false
+  wide = false,
+  extraWide = false
 }: {
   title: string
   onClose: () => void
   children: ReactNode
   wide?: boolean
+  /** Even wider (e.g. for side-by-side mod tiles) */
+  extraWide?: boolean
 }): React.JSX.Element {
   const panel = useRef<HTMLDivElement>(null)
 
@@ -45,7 +48,7 @@ export function Modal({
     >
       <div
         ref={panel}
-        className={`modal${wide ? ' modal--wide' : ''}`}
+        className={`modal${wide ? ' modal--wide' : ''}${extraWide ? ' modal--extra-wide' : ''}`}
         role="dialog"
         aria-modal="true"
         tabIndex={-1}

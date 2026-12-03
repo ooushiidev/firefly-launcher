@@ -9,13 +9,20 @@ import { ModBrowser, ModIcon } from './ModBrowser'
 export function InstanceModsTab({
   instance,
   locked,
-  onSwitchToFabric
+  onSwitchToFabric,
+  onBrowsingChange
 }: {
   instance: Instance
   locked: boolean
   onSwitchToFabric: () => void
+  /** Lets the pop-up grow wider while browsing (two tiles side by side) */
+  onBrowsingChange?: (browsing: boolean) => void
 }): React.JSX.Element {
   const [view, setView] = useState<'installed' | 'browse'>('installed')
+  useEffect(() => {
+    onBrowsingChange?.(view === 'browse' && instance.loader === 'fabric')
+    return () => onBrowsingChange?.(false)
+  }, [view, instance.loader, onBrowsingChange])
   const [mods, setMods] = useState<InstalledMod[] | null>(null)
   const [selected, setSelected] = useState<Map<string, ModHit>>(new Map())
   const [adding, setAdding] = useState(false)

@@ -9,6 +9,8 @@ import { ThemesScreen } from './screens/ThemesScreen'
 import { WhatsNewScreen } from './screens/WhatsNewScreen'
 import { useNews } from './news/useNews'
 import { ComingSoonScreen } from './screens/ComingSoonScreen'
+import { SettingsScreen } from './screens/SettingsScreen'
+import { UpdateToast } from './launcher/UpdateToast'
 import { useTheme } from './theme/useTheme'
 import { getTheme } from './theme/themes'
 import './styles/app.css'
@@ -63,18 +65,12 @@ function App(): React.JSX.Element {
             />
           )}
           {screen === 'news' && <WhatsNewScreen feed={news.feed} source={news.source} />}
-          {screen === 'settings' && (
-            <ComingSoonScreen
-              id="settings"
-              title="Settings"
-              sub="Kept small, on purpose."
-              items={['Default RAM', 'Game resolution', 'Game folder']}
-            />
-          )}
+          {screen === 'settings' && <SettingsScreen onOpenThemes={() => setScreen('themes')} />}
         </main>
       </div>
 
       <Particles kind={getTheme(theme).particles} />
+      <UpdateToast />
     </div>
   )
 }

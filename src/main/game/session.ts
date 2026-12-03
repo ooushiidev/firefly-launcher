@@ -9,7 +9,9 @@ import { isBusy, type FriendlyError, type GameStage, type GameStatus } from '../
 import type { Instance } from '../../shared/instances'
 import { instanceFolder, updateInstance } from '../instances/store'
 import { crashError, toFriendlyError } from './errors'
-import { createLineSplitter, defaultMemoryMb, formatBytes, offlineUuid } from './helpers'
+import { createLineSplitter, defaultMemoryMb, formatBytes } from './helpers'
+import { AuthError } from '../accounts/microsoft'
+import { launchAuth } from '../accounts/service'
 import { ensureJava } from './java'
 import { fireflyPaths } from './paths'
 import {
@@ -21,9 +23,8 @@ import {
 } from './fabric'
 import { rememberMod } from '../mods/installed'
 import { getMojangVersions } from './versions'
+import { readSettings } from '../launcher/settings'
 
-/** Used until Microsoft sign-in arrives (step 1e). Offline names only work in singleplayer. */
-const TEST_NAME = 'FireflyTester'
 const MAX_LOG_LINES = 5000
 /** If the game never says its window is open, assume it is after this long. */
 const WINDOW_READY_FALLBACK_MS = 30_000
@@ -77,6 +78,15 @@ export class GameSession {
       this.logFile = createWriteStream(join(paths.logs, 'game-latest.log'), { flags: 'w' })
       this.note(`Launching "${instance.name}" (${instance.version})`)
 
+      // Sign in first, so a logged-out player finds out straight away (not after a big download).
+      this.setStatus({ ...base, stage, detail: 'Signing in…' })
+      const player = await launchAuth()
+      this.note(
+        player.offline
+          ? `Couldn't reach Microsoft, playing as ${player.name} (singleplayer only until you're back online)`
+          : `Signed in as ${player.name}`
+      )
+
       stage = 'downloading-game'
       this.setStatus({ ...base, stage, progress: 0, detail: 'Checking game files…' })
       let version = await this.installVersion(instance.version, paths.shared, base)
@@ -95,7 +105,8 @@ export class GameSession {
       this.setStatus({ ...base, stage, detail: 'Opening Minecraft…' })
       const gamePath = instanceFolder(instance.id)
       await mkdir(gamePath, { recursive: true })
-      const memory = instance.memoryMb ?? defaultMemoryMb(totalmem())
+      const memory =
+        instance.memoryMb ?? (await readSettings()).defaultMemoryMb ?? defaultMemoryMb(totalmem())
       this.note(`Starting with ${memory} MB of RAM`)
 
       const game = await launch({
@@ -103,9 +114,10 @@ export class GameSession {
         resourcePath: paths.shared,
         javaPath,
         version,
-        gameProfile: { name: TEST_NAME, id: offlineUuid(TEST_NAME) },
-        accessToken: '0',
-        userType: 'legacy',
+        gameProfile: { name: player.name, id: player.id },
+        accessToken: player.accessToken,
+        // Microsoft accounts are "msa" (the engine's types are from before Microsoft accounts).
+        userType: 'msa' as 'mojang',
         launcherName: 'Firefly',
         launcherBrand: 'Firefly',
         versionType: 'Firefly',
@@ -117,7 +129,19 @@ export class GameSession {
       this.watch(game, base)
     } catch (error) {
       this.note(`Stopped while ${stage}: ${error instanceof Error ? error.message : String(error)}`)
-      this.fail(toFriendlyError(error, stage), base)
+      if (error instanceof AuthError) {
+        this.fail(
+          {
+            title: error.friendly.title,
+            message: error.friendly.message,
+            details: `While: signing in\n${error.friendly.title}`,
+            action: error.needsSignIn ? 'sign-in' : undefined
+          },
+          base
+        )
+      } else {
+        this.fail(toFriendlyError(error, stage), base)
+      }
     }
   }
 

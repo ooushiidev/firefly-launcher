@@ -19,13 +19,12 @@ import { LoaderPicker } from './LoaderPicker'
 import { InstanceModsTab } from '../mods/InstanceModsTab'
 import { useVersions, VersionPicker } from './VersionPicker'
 
-type Tab = 'general' | 'version' | 'mods' | 'resourcepacks' | 'screenshots'
+type Tab = 'general' | 'version' | 'mods' | 'screenshots'
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'general', label: 'General' },
   { id: 'version', label: 'Version' },
   { id: 'mods', label: 'Mods' },
-  { id: 'resourcepacks', label: 'Resource packs' },
   { id: 'screenshots', label: 'Screenshots' }
 ]
 
@@ -43,6 +42,7 @@ export function InstanceSettingsDialog({
   onSaved: (instance: Instance, message: string) => void
 }): React.JSX.Element {
   const [tab, setTab] = useState<Tab>('general')
+  const [browsing, setBrowsing] = useState(false)
 
   const save = useCallback(
     async (patch: InstancePatch, message: string): Promise<boolean> => {
@@ -57,7 +57,7 @@ export function InstanceSettingsDialog({
   )
 
   return (
-    <Modal title={instance.name} onClose={onClose} wide>
+    <Modal title={instance.name} onClose={onClose} wide extraWide={tab === 'mods' && browsing}>
       <div className="settings">
         <nav className="settings__tabs" aria-label="Instance settings">
           {TABS.map((t) => (
@@ -80,13 +80,7 @@ export function InstanceSettingsDialog({
               instance={instance}
               locked={locked}
               onSwitchToFabric={() => void save({ loader: 'fabric' }, 'Switched to Fabric 🧵')}
-            />
-          )}
-          {tab === 'resourcepacks' && (
-            <ComingSoon
-              instance={instance}
-              folder="resourcepacks"
-              text="Pick resource packs for just this instance, with Firefly Picks at the top."
+              onBrowsingChange={setBrowsing}
             />
           )}
           {tab === 'screenshots' && (
@@ -450,7 +444,7 @@ function ComingSoon({
   text
 }: {
   instance: Instance
-  folder: 'mods' | 'resourcepacks' | 'screenshots'
+  folder: 'mods' | 'screenshots'
   text: string
 }): React.JSX.Element {
   return (
