@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { Sidebar, type ScreenId } from './components/Sidebar'
 import { TitleBar } from './components/TitleBar'
 import { ForestScene } from './components/ForestScene'
@@ -14,6 +14,9 @@ import { UpdateToast } from './launcher/UpdateToast'
 import { useTheme } from './theme/useTheme'
 import { getTheme } from './theme/themes'
 import './styles/app.css'
+
+// The Skins page carries the 3D player, so it's only loaded the first time you open it.
+const SkinsScreen = lazy(() => import('./skins/SkinsScreen'))
 
 function App(): React.JSX.Element {
   const [screen, setScreen] = useState<ScreenId>('instances')
@@ -43,16 +46,21 @@ function App(): React.JSX.Element {
         <main className="app__content">
           {screen === 'instances' && <InstancesScreen />}
           {screen === 'mods' && <ModsScreen />}
+          {screen === 'skins' && (
+            <Suspense fallback={null}>
+              <SkinsScreen />
+            </Suspense>
+          )}
           {screen === 'wardrobe' && (
             <ComingSoonScreen
               id="wardrobe"
               title="Wardrobe"
-              sub="Get your look sorted before you jump in."
+              sub="Firefly’s own cosmetics, on top of your official look."
               items={[
-                'Change your skin',
-                'Swap between capes you own',
-                'Try on capes, just for your own screen',
-                'Firefly capes for you and your mates'
+                'Firefly capes that every Firefly player can see',
+                'Your Firefly cape on the elytra too',
+                'Try on official capes, just for your own screen',
+                'More cosmetics later on'
               ]}
             />
           )}

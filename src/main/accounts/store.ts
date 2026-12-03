@@ -81,6 +81,15 @@ export async function upsertAccount(account: StoredAccount, makeActive: boolean)
   await save(data)
 }
 
+/** After a skin change, so the sidebar face updates. */
+export async function updateSkinUrl(id: string, skinUrl: string | undefined): Promise<void> {
+  const data = await load()
+  const account = data.accounts.find((a) => a.id === id)
+  if (!account || account.skinUrl === skinUrl) return
+  account.skinUrl = skinUrl
+  await save(data)
+}
+
 export async function setActiveAccount(id: string): Promise<void> {
   const data = await load()
   if (data.accounts.some((a) => a.id === id)) {

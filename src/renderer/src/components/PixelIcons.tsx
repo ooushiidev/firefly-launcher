@@ -62,11 +62,23 @@ export function InstancesIcon(props: IconProps): React.JSX.Element {
   )
 }
 
-/** A t-shirt, for skins and capes. */
+/** A blocky player head and shoulders, for Skins. */
+export function SkinsIcon(props: IconProps): React.JSX.Element {
+  return (
+    <Outline {...props}>
+      <rect x="7" y="3" width="10" height="10" rx="1.6" />
+      <path d="M9.6 7.6h.01M14.4 7.6h.01" strokeWidth="2.4" />
+      <path d="M4 21v-2.5A3.5 3.5 0 0 1 7.5 15h9a3.5 3.5 0 0 1 3.5 3.5V21" />
+    </Outline>
+  )
+}
+
+/** A coat hanger, for the Wardrobe (Firefly cosmetics). */
 export function WardrobeIcon(props: IconProps): React.JSX.Element {
   return (
     <Outline {...props}>
-      <path d="M8.5 3.5 4.5 5.6 2.5 9.6 5.8 11.2 6.5 10.2V20.5h11V10.2l.7 1 3.3-1.6-2-4-4-2.1c-.6 1.6-1.9 2.5-3.5 2.5S9.1 5.1 8.5 3.5Z" />
+      <path d="M12 8.5V7.6c0-.6.4-1 .9-1.3a2.3 2.3 0 1 0-3.2-2.1" />
+      <path d="M12 8.5 2.9 15.1c-.9.7-.4 2.1.7 2.1h16.8c1.1 0 1.6-1.4.7-2.1Z" />
     </Outline>
   )
 }

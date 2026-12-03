@@ -1,4 +1,5 @@
 import type { AccountsState, SignInResult } from './accounts'
+import type { ApplySkin, LibrarySkin, PickSkinResult, SkinsResult } from './skins'
 import type { GameStatus } from './game'
 import type { GameVersion, Instance, InstancePatch, NewInstance } from './instances'
 import type { AddModsResult, InstalledMod, ModSearch, ModSearchResult } from './mods'
@@ -53,7 +54,14 @@ export const IPC = {
   accountsSwitch: 'accounts:switch',
   accountsSignOut: 'accounts:sign-out',
   accountsChanged: 'accounts:changed',
-  versionsList: 'versions:list'
+  versionsList: 'versions:list',
+  skinsLook: 'skins:look',
+  skinsPick: 'skins:pick',
+  skinsApply: 'skins:apply',
+  skinsReset: 'skins:reset',
+  skinsSetCape: 'skins:set-cape',
+  skinsLibrary: 'skins:library',
+  skinsLibraryRemove: 'skins:library-remove'
 } as const
 
 // Everything the Firefly screens are allowed to ask the main process for.
@@ -155,6 +163,20 @@ export interface FireflyApi {
     openDiscord: () => void
     /** True if a Discord invite link has been set. */
     hasDiscord: boolean
+  }
+  skins: {
+    /** What you're wearing + the capes you own (needs the internet) */
+    look: () => Promise<SkinsResult>
+    /** Opens a file picker for a skin PNG and checks it */
+    pick: () => Promise<PickSkinResult>
+    /** Uploads a skin to Mojang and saves it to the library */
+    apply: (skin: ApplySkin) => Promise<SkinsResult>
+    /** Back to a default skin */
+    reset: () => Promise<SkinsResult>
+    /** Wear one of your capes, or none (null) */
+    setCape: (capeId: string | null) => Promise<SkinsResult>
+    library: () => Promise<LibrarySkin[]>
+    removeFromLibrary: (id: string) => Promise<LibrarySkin[]>
   }
   versions: {
     /** Every Minecraft version from Mojang, newest first. Throws if Mojang can't be reached. */

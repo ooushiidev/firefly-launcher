@@ -111,6 +111,31 @@ export async function signIn(parent: BrowserWindow | null): Promise<SignInResult
   }
 }
 
+/**
+ * A working Minecraft token for the active account, for talking to Mojang (skins, capes).
+ * Unlike launching there's no offline fallback: this needs the internet.
+ * `force` skips the saved token (used when Mojang says it's no longer valid).
+ */
+export async function freshToken(force = false): Promise<{ id: string; accessToken: string }> {
+  const account = await getActiveAccount()
+  if (!account) {
+    throw new AuthError(
+      {
+        title: 'Sign in first',
+        message: 'Add your Microsoft account at the bottom of the sidebar.'
+      },
+      true
+    )
+  }
+  if (!force && account.minecraft && stillFresh(account.minecraft.expiresAt)) {
+    return { id: account.id, accessToken: decrypt(account.minecraft.token) }
+  }
+  const tokens = await refreshMicrosoft(decrypt(account.refresh))
+  const login = await minecraftLogin(tokens.accessToken)
+  await upsertAccount(toStored(login, tokens.refreshToken), false)
+  return { id: login.profile.id, accessToken: login.accessToken }
+}
+
 export interface LaunchAuth {
   id: string
   name: string

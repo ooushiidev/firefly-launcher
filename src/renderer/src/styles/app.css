@@ -2382,3 +2382,306 @@
   line-height: 1.7;
   color: var(--ff-text);
 }
+
+/* ---------- Skins ---------- */
+
+/* Monocraft: a free, open-licence (SIL OFL 1.1) Minecraft-style font, for the 3D name tag.
+   Only downloaded by the page when the name tag uses it. */
+@font-face {
+  font-family: 'Monocraft';
+  src: url('../assets/fonts/Monocraft.ttf') format('truetype');
+  font-display: swap;
+}
+
+.skins {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.skins__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.skins__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.skins__row .segmented {
+  align-self: center;
+}
+.skins__card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+}
+.skins__card-head .soft-button {
+  padding-block: 5px;
+  font-size: 13px;
+}
+.skins__confirm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 800;
+  animation: pop-in 0.15s ease;
+}
+.skins__empty {
+  font-size: 14px;
+  color: var(--ff-text-muted);
+  font-style: italic;
+}
+.skins-signin {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+  max-width: 640px;
+}
+.skins-signin > div {
+  flex: 1;
+}
+.skins-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--ff-radius-lg);
+  background: color-mix(in srgb, var(--ff-danger) 14%, var(--ff-glass));
+  backdrop-filter: var(--ff-blur);
+  border: var(--ff-border) solid color-mix(in srgb, var(--ff-danger) 45%, transparent);
+  animation: pop-in 0.18s ease;
+}
+.skins-note > div {
+  flex: 1;
+}
+
+/* The 3D stage: a soft glow behind the player, stays put while the right side scrolls */
+.skin-stage {
+  position: sticky;
+  top: 0;
+  height: clamp(400px, calc(100vh - 290px), 660px);
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ff-radius-lg);
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 46%, var(--ff-accent-soft), transparent 70%),
+    var(--ff-glass);
+  backdrop-filter: var(--ff-blur);
+  border: var(--ff-border) solid var(--ff-glass-border);
+  overflow: hidden;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.skin-stage--drop {
+  border-color: var(--ff-accent);
+  box-shadow: 0 0 24px var(--ff-accent-soft);
+}
+.skin-stage__viewer {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.skin-stage__viewer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+.skin-stage__viewer canvas:active {
+  cursor: grabbing;
+}
+.skin-stage__no3d,
+.skin-stage__status {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--ff-glass-strong);
+  font-weight: 800;
+  pointer-events: none;
+  animation: pop-in 0.18s ease;
+}
+.skin-stage__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding: 12px 16px;
+  border-top: var(--ff-border) solid var(--ff-glass-border);
+}
+.skin-stage__hint {
+  font-size: 13px;
+  color: var(--ff-text-muted);
+}
+.skin-stage__pending {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-top: var(--ff-border) solid var(--ff-accent);
+  background: var(--ff-glass-strong);
+  animation: pop-in 0.18s ease;
+}
+.skin-stage__pending > div {
+  flex: 1;
+  min-width: 0;
+}
+.skin-stage__pending-title {
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skin-stage__pending .field__hint {
+  font-size: 12px;
+}
+
+/* Library + cape tiles */
+.skin-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+}
+.skin-tile-wrap {
+  position: relative;
+}
+.skin-tile {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 10px;
+  border-radius: var(--ff-radius);
+  border: var(--ff-border) solid var(--ff-glass-border);
+  background: var(--ff-glass-soft);
+  color: var(--ff-text);
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.skin-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--ff-glass-strong);
+}
+.skin-tile[aria-pressed='true'] {
+  border-color: var(--ff-accent);
+  background: var(--ff-glass-strong);
+  box-shadow: 0 0 14px var(--ff-accent-soft);
+}
+.skin-tile[data-wearing] {
+  border-color: color-mix(in srgb, var(--ff-accent) 60%, transparent);
+}
+.skin-tile:disabled {
+  cursor: default;
+}
+.skin-tile:disabled:not([data-wearing]):not([aria-pressed='true']) {
+  opacity: 0.6;
+}
+.skin-tile__art {
+  height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+.skin-tile__art--none {
+  width: 50px;
+  border: 2px dashed var(--ff-glass-border);
+  border-radius: 8px;
+  height: 80px;
+  margin: 8px 0;
+  font-size: 22px;
+  color: var(--ff-text-muted);
+  filter: none;
+}
+.skin-tile__name {
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.skin-tile__badge {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  background: var(--ff-accent);
+  color: #2a1f0e;
+}
+.skin-tile__remove {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: var(--ff-border) solid;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+.skin-tile-wrap:hover .skin-tile__remove,
+.skin-tile__remove:focus-visible {
+  opacity: 1;
+}
+.skin-tile__confirm {
+  position: absolute;
+  inset: auto 4px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 900;
+  background: var(--ff-danger);
+  color: #fff;
+  animation: pop-in 0.15s ease;
+}
+.skin-tile__confirm button {
+  padding: 1px 7px;
+  border-radius: 6px;
+  border: 0;
+  font-size: 12px;
+  font-weight: 900;
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+}
+.skin-tile__confirm button:hover {
+  background: rgba(255, 255, 255, 0.4);
+}
+.pixel-preview {
+  image-rendering: pixelated;
+}
+
+@media (max-width: 980px) {
+  .skins {
+    grid-template-columns: 1fr;
+  }
+  .skin-stage {
+    position: relative;
+    height: 460px;
+  }
+}

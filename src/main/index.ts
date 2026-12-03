@@ -1,6 +1,7 @@
 import {
   app,
   BrowserWindow,
+  dialog,
   ipcMain,
   net,
   shell,
@@ -8,11 +9,11 @@ import {
   type IpcMainInvokeEvent
 } from 'electron'
 import icon from '../../resources/icon.png?asset'
-import { join } from 'path'
+import { basename, join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { IPC } from '../shared/ipc'
 import { cleanFeed, NEWS_URL, type NewsFeed } from '../shared/news'
-import { mkdir } from 'fs/promises'
+import { mkdir, readFile, stat } from 'fs/promises'
 import { fireflyPaths } from './game/paths'
 import { GameSession } from './game/session'
 import { latestFabricLoader } from './game/fabric'
@@ -26,6 +27,18 @@ import { cleanSettings } from '../shared/settings'
 import { isAccountId } from '../shared/accounts'
 import { signIn } from './accounts/service'
 import { accountsState, removeAccount, setActiveAccount } from './accounts/store'
+import { applySkin, getLook, resetSkin, setCape } from './skins/service'
+import { listLibrary, removeFromLibrary } from './skins/library'
+import {
+  cleanSkinName,
+  isCapeId,
+  isLibraryId,
+  isSkinPng,
+  isSkinVariant,
+  MAX_SKIN_BYTES,
+  SKIN_PROBLEMS,
+  type SkinsResult
+} from '../shared/skins'
 import { checkForUpdates, getUpdateState, installUpdate, startUpdater } from './launcher/updater'
 import { listGameVersions } from './game/versions'
 import { totalmem } from 'os'
@@ -376,6 +389,77 @@ function registerIpc(): void {
   })
 
   ipcMain.handle(IPC.versionsList, (event) => (fromMainWindow(event) ? listGameVersions() : []))
+
+  // Skins & capes: one change at a time, and the sidebar face follows along.
+  let changingLook = false
+  const lookChange = async (change: () => Promise<SkinsResult>): Promise<SkinsResult> => {
+    if (changingLook) {
+      return {
+        ok: false,
+        error: { title: 'One moment', message: 'Still saving your last change.' }
+      }
+    }
+    changingLook = true
+    try {
+      const result = await change()
+      await accountsChanged()
+      return result
+    } finally {
+      changingLook = false
+    }
+  }
+  ipcMain.handle(IPC.skinsLook, async (event) => {
+    if (!fromMainWindow(event)) throw new Error('Not allowed')
+    const result = await getLook()
+    await accountsChanged()
+    return result
+  })
+  ipcMain.handle(IPC.skinsPick, async (event) => {
+    if (!fromMainWindow(event) || !mainWindow) throw new Error('Not allowed')
+    const picked = await dialog.showOpenDialog(mainWindow, {
+      title: 'Pick a skin',
+      filters: [{ name: 'Minecraft skin', extensions: ['png'] }],
+      properties: ['openFile']
+    })
+    const path = picked.filePaths[0]
+    if (picked.canceled || !path) return { ok: false, cancelled: true }
+    try {
+      if ((await stat(path)).size > MAX_SKIN_BYTES) throw new Error('too big')
+      const bytes = await readFile(path)
+      if (!isSkinPng(bytes)) throw new Error('not a skin')
+      return {
+        ok: true,
+        image: `data:image/png;base64,${bytes.toString('base64')}`,
+        name: cleanSkinName(basename(path))
+      }
+    } catch {
+      return { ok: false, error: SKIN_PROBLEMS.notASkin }
+    }
+  })
+  ipcMain.handle(IPC.skinsApply, (event, raw: unknown) => {
+    const input = raw as { image?: unknown; variant?: unknown; name?: unknown } | null
+    if (!fromMainWindow(event) || !input || !isSkinVariant(input.variant)) {
+      throw new Error('Not allowed')
+    }
+    const { image, variant, name } = input
+    return lookChange(() => applySkin({ image: String(image), variant, name: cleanSkinName(name) }))
+  })
+  ipcMain.handle(IPC.skinsReset, (event) => {
+    if (!fromMainWindow(event)) throw new Error('Not allowed')
+    return lookChange(resetSkin)
+  })
+  ipcMain.handle(IPC.skinsSetCape, (event, capeId: unknown) => {
+    if (!fromMainWindow(event) || (capeId !== null && !isCapeId(capeId))) {
+      throw new Error('Not allowed')
+    }
+    return lookChange(() => setCape(capeId))
+  })
+  ipcMain.handle(IPC.skinsLibrary, (event) => (fromMainWindow(event) ? listLibrary() : []))
+  ipcMain.handle(IPC.skinsLibraryRemove, async (event, id: unknown) => {
+    if (!fromMainWindow(event) || !isLibraryId(id)) throw new Error('Not allowed')
+    await removeFromLibrary(id)
+    return listLibrary()
+  })
 
   ipcMain.handle(IPC.gameGetStatus, (event) => {
     return fromMainWindow(event) ? game.getStatus() : { stage: 'idle' }

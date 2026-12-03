@@ -3,6 +3,7 @@ import {
   CogIcon,
   InstancesIcon,
   ModsIcon,
+  SkinsIcon,
   SparklesIcon,
   ThemesIcon,
   WardrobeIcon
@@ -11,11 +12,12 @@ import {
 import logo from '../assets/logo.png'
 import { AccountButton } from '../accounts/AccountButton'
 
-export type ScreenId = 'instances' | 'mods' | 'wardrobe' | 'themes' | 'news' | 'settings'
+export type ScreenId = 'instances' | 'mods' | 'skins' | 'wardrobe' | 'themes' | 'news' | 'settings'
 
 const NAV: { id: ScreenId; label: string; icon: React.JSX.Element }[] = [
   { id: 'instances', label: 'Instances', icon: <InstancesIcon /> },
   { id: 'mods', label: 'Mods', icon: <ModsIcon /> },
+  { id: 'skins', label: 'Skins', icon: <SkinsIcon /> },
   { id: 'wardrobe', label: 'Wardrobe', icon: <WardrobeIcon /> },
   { id: 'themes', label: 'Themes', icon: <ThemesIcon /> },
   { id: 'news', label: "What's new", icon: <SparklesIcon /> }

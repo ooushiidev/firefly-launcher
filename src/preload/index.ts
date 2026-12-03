@@ -86,6 +86,15 @@ const firefly: FireflyApi = {
   },
   versions: {
     list: () => ipcRenderer.invoke(IPC.versionsList)
+  },
+  skins: {
+    look: () => ipcRenderer.invoke(IPC.skinsLook),
+    pick: () => ipcRenderer.invoke(IPC.skinsPick),
+    apply: (skin) => ipcRenderer.invoke(IPC.skinsApply, skin),
+    reset: () => ipcRenderer.invoke(IPC.skinsReset),
+    setCape: (capeId) => ipcRenderer.invoke(IPC.skinsSetCape, capeId),
+    library: () => ipcRenderer.invoke(IPC.skinsLibrary),
+    removeFromLibrary: (id) => ipcRenderer.invoke(IPC.skinsLibraryRemove, id)
   }
 }
 
