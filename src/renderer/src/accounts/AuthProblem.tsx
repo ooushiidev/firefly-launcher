@@ -1,5 +1,5 @@
 import type { FriendlyAuthError } from '../../../shared/accounts'
-import { Modal } from '../components/Modal'
+import { Modal, ModalCloseButton } from '../components/Modal'
 
 /** Explains why sign-in didn't work, with a link that helps fix it if there is one. */
 export function AuthProblem({
@@ -20,9 +20,7 @@ export function AuthProblem({
             Show me how
           </a>
         )}
-        <button type="button" className="soft-button" onClick={onClose}>
-          Close
-        </button>
+        <ModalCloseButton>Close</ModalCloseButton>
         <button type="button" className="play-button play-button--small" onClick={onRetry}>
           Try again
         </button>

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   ChatIcon,
   CogIcon,
@@ -31,6 +32,27 @@ interface SidebarProps {
 }
 
 export function Sidebar({ screen, onNavigate, newsUnread }: SidebarProps): React.JSX.Element {
+  const nav = useRef<HTMLElement>(null)
+  // The highlight behind the current page glides between items instead of jumping.
+  const [glow, setGlow] = useState<{ top: number; height: number; ready: boolean } | null>(null)
+
+  useLayoutEffect(() => {
+    const measure = (): void => {
+      const item = nav.current?.querySelector<HTMLElement>('[aria-current="page"]')
+      setGlow((was) =>
+        item
+          ? { top: item.offsetTop, height: item.offsetHeight, ready: was !== null }
+          : was && { ...was, ready: true }
+      )
+    }
+    measure()
+    const resize = new ResizeObserver(measure)
+    if (nav.current) resize.observe(nav.current)
+    return () => resize.disconnect()
+  }, [screen])
+
+  const onNavPage = NAV.some((item) => item.id === screen)
+
   return (
     <aside className="sidebar">
       {/* The logo area doubles as a handle for dragging the window around */}
@@ -41,7 +63,18 @@ export function Sidebar({ screen, onNavigate, newsUnread }: SidebarProps): React
         <span className="sidebar__name">Firefly</span>
       </div>
 
-      <nav className="sidebar__nav" aria-label="Main">
+      <nav className="sidebar__nav" aria-label="Main" ref={nav}>
+        {glow && (
+          <span
+            className={`sidebar__glow${glow.ready ? ' sidebar__glow--ready' : ''}`}
+            style={{
+              transform: `translateY(${glow.top}px)`,
+              height: glow.height,
+              opacity: onNavPage ? 1 : 0
+            }}
+            aria-hidden="true"
+          />
+        )}
         {NAV.map((item) => (
           <button
             key={item.id}

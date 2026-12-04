@@ -7,6 +7,9 @@ import { useModSearch } from './useModSearch'
  * Search box + results from Modrinth. Used by the Mods page (an Add button per mod) and by
  * instance settings (a tick box per mod). What goes on the right of each mod is up to the caller.
  */
+/** Results ripple in, a few at a time. */
+const PAGE_STAGGER = 12
+
 export function ModBrowser({
   gameVersion,
   action,
@@ -64,10 +67,14 @@ export function ModBrowser({
       )}
 
       <ul className={`mod-list${state.status === 'loading' ? ' mod-list--loading' : ''}`}>
-        {state.hits.map((hit) => {
+        {state.hits.map((hit, index) => {
           const done = badge?.(hit)
           return (
-            <li key={hit.projectId} className={`mod-row${done ? ' mod-row--done' : ''}`}>
+            <li
+              key={hit.projectId}
+              className={`mod-row rise-in${done ? ' mod-row--done' : ''}`}
+              style={{ '--i': index % PAGE_STAGGER } as React.CSSProperties}
+            >
               {done && <span className="mod-row__badge">✓ {done}</span>}
               <ModIcon url={hit.iconUrl} />
               <div className="mod-row__text">

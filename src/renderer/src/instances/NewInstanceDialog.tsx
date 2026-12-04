@@ -7,7 +7,7 @@ import {
   type InstanceIcon,
   type Loader
 } from '../../../shared/instances'
-import { Modal } from '../components/Modal'
+import { Modal, ModalCloseButton } from '../components/Modal'
 import { IconPicker } from './IconPicker'
 import { LoaderPicker } from './LoaderPicker'
 import { useVersions, VersionPicker } from './VersionPicker'
@@ -92,9 +92,7 @@ export function NewInstanceDialog({
         {problem && <p className="soft-note soft-note--problem">{problem}</p>}
 
         <div className="modal__actions">
-          <button type="button" className="soft-button" onClick={onClose}>
-            Cancel
-          </button>
+          <ModalCloseButton>Cancel</ModalCloseButton>
           <button type="submit" className="play-button play-button--small" disabled={!canCreate}>
             {saving ? 'Creating…' : 'Create'}
           </button>

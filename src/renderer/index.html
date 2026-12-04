@@ -8,9 +8,19 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.modrinth.com https://textures.minecraft.net; font-src 'self' data:"
     />
+    <link rel="stylesheet" href="/src/splash.css" />
   </head>
 
   <body>
+    <!-- Loading splash (placeholder until the real logo animation): see src/splash.css -->
+    <div id="splash" aria-hidden="true">
+      <div class="splash__badge">
+        <img class="splash__logo" src="/src/assets/logo.png" alt="" draggable="false" />
+        <span class="splash__spark"></span>
+        <span class="splash__spark"></span>
+        <span class="splash__spark"></span>
+      </div>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

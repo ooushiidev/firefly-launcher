@@ -12,6 +12,8 @@ const WORKING_LABELS: Partial<Record<GameStatus['stage'], string>> = {
 
 export function InstanceCard({
   instance,
+  index = 0,
+  onHover,
   status,
   onPlay,
   onSettings,
@@ -19,6 +21,10 @@ export function InstanceCard({
   onDelete
 }: {
   instance: Instance
+  /** Position in the grid, so the cards ripple in one after another */
+  index?: number
+  /** For Ctrl+S: tells the page which card your mouse is over */
+  onHover?: (over: boolean) => void
   status: GameStatus
   onPlay: () => void
   onSettings: () => void
@@ -36,6 +42,10 @@ export function InstanceCard({
     <article
       className={`instance-card${playing ? ' instance-card--playing' : ''}${working ? ' instance-card--working' : ''}`}
       aria-label={`${instance.name}, Minecraft ${instance.version}`}
+      data-instance-id={instance.id}
+      style={{ '--i': Math.min(index, 12) } as React.CSSProperties}
+      onMouseEnter={() => onHover?.(true)}
+      onMouseLeave={() => onHover?.(false)}
     >
       <div className="instance-card__icon">
         <InstanceIconView icon={instance.icon} size={64} />
@@ -146,6 +156,7 @@ function CardMenu({
         <div className="card-menu__list" role="menu">
           <button type="button" role="menuitem" onClick={pick(onSettings)}>
             Settings
+            <kbd className="card-menu__key">Ctrl+S</kbd>
           </button>
           <button type="button" role="menuitem" onClick={pick(onOpenFolder)}>
             Open folder

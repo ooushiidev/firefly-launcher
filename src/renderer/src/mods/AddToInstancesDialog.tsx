@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Instance } from '../../../shared/instances'
 import type { AddModsResult, ModHit } from '../../../shared/mods'
-import { Modal } from '../components/Modal'
+import { Modal, ModalCloseButton } from '../components/Modal'
 import { InstanceIconView } from '../instances/InstanceIcons'
 import { AddResult } from './AddResult'
 
@@ -84,9 +84,7 @@ export function AddToInstancesDialog({
             </div>
           ))}
           <div className="modal__actions">
-            <button type="button" className="play-button play-button--small" onClick={onClose}>
-              Done
-            </button>
+            <ModalCloseButton className="play-button play-button--small">Done</ModalCloseButton>
           </div>
         </>
       ) : (
@@ -130,9 +128,7 @@ export function AddToInstancesDialog({
             })}
           </ul>
           <div className="modal__actions">
-            <button type="button" className="soft-button" onClick={onClose}>
-              Cancel
-            </button>
+            <ModalCloseButton>Cancel</ModalCloseButton>
             <button
               type="button"
               className="play-button play-button--small"

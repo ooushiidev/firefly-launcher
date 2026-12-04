@@ -112,6 +112,7 @@
 }
 
 .sidebar__nav {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -142,11 +143,11 @@
   color: var(--ff-text);
 }
 .sidebar__item[aria-current='page'] {
-  background: var(--ff-glass-strong);
-  border-color: var(--ff-glass-border-strong);
   color: var(--ff-text);
   font-weight: 800;
-  box-shadow: 0 6px 18px rgba(10, 6, 2, 0.25);
+}
+.sidebar__item[aria-current='page']:hover {
+  background: transparent;
 }
 
 .sidebar__dot {
@@ -1253,6 +1254,9 @@
   border: var(--ff-border) solid var(--ff-glass-border);
 }
 .segmented__option {
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
   padding: 7px 16px;
   border: 0;
   border-radius: 999px;
@@ -2683,5 +2687,136 @@
   .skin-stage {
     position: relative;
     height: 460px;
+  }
+}
+
+/* ---------- Smooth moves: pages, pop-ups, tabs, themes ---------- */
+
+/* Each page fades and rises in when you open it */
+.screen-swap {
+  animation: screen-in 0.34s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+}
+@keyframes screen-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* Instance settings tabs slide gently into place */
+.tab-swap {
+  animation: tab-in 0.24s ease backwards;
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
+  }
+}
+
+/* Cards and tiles ripple in one after another (--i is their place in the list) */
+.instance-card,
+.rise-in {
+  animation: rise-in 0.42s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
+  animation-delay: calc(var(--i, 0) * 40ms + 60ms);
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+}
+
+/* The highlight behind the current page in the sidebar glides between items */
+.sidebar__item {
+  position: relative;
+  z-index: 1;
+}
+.sidebar__glow {
+  position: absolute;
+  top: 0;
+  left: 12px;
+  right: 12px;
+  border-radius: 16px;
+  background: var(--ff-glass-strong);
+  border: 1px solid var(--ff-glass-border-strong);
+  box-shadow: 0 6px 18px rgba(10, 6, 2, 0.25);
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.sidebar__glow--ready {
+  transition:
+    transform 0.4s cubic-bezier(0.3, 1.25, 0.5, 1),
+    height 0.4s ease,
+    opacity 0.25s ease;
+}
+
+/* Pop-ups fade away instead of vanishing */
+.modal-backdrop--closing {
+  pointer-events: none;
+  animation: fade-out 0.16s ease forwards;
+}
+.modal-backdrop--closing .modal {
+  animation: pop-out 0.16s ease forwards;
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes pop-out {
+  to {
+    opacity: 0;
+    transform: translateY(6px) scale(0.97);
+  }
+}
+
+/* Changing theme: the painting crossfades and the colours glide across */
+.scene-layer {
+  position: absolute;
+  inset: 0;
+}
+.scene-layer--in {
+  animation: fade-in 0.7s ease backwards;
+}
+.app--theme-shift,
+.app--theme-shift *,
+.app--theme-shift *::before,
+.app--theme-shift *::after {
+  transition:
+    background-color 0.6s ease,
+    color 0.6s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease,
+    fill 0.6s ease !important;
+}
+
+/* Keyboard shortcut hint in menus */
+.card-menu__list button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.card-menu__key {
+  margin-left: auto;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ff-text-muted);
+  background: var(--ff-glass-soft);
+  border: 1px solid var(--ff-glass-border);
+}
+
+/* If Windows has animations turned off, Firefly keeps still too */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

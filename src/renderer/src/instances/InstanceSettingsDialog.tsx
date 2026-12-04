@@ -72,7 +72,7 @@ export function InstanceSettingsDialog({
             </button>
           ))}
         </nav>
-        <div className="settings__panel">
+        <div className="settings__panel tab-swap" key={tab}>
           {tab === 'general' && <GeneralTab instance={instance} save={save} />}
           {tab === 'version' && <VersionTab instance={instance} locked={locked} save={save} />}
           {tab === 'mods' && (

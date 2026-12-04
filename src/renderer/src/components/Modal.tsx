@@ -1,9 +1,38 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode
+} from 'react'
 import { createPortal } from 'react-dom'
+
+/** How long the pop-up takes to fade away (matches .modal-backdrop--closing in app.css). */
+const CLOSE_MS = 160
+
+const ModalClose = createContext<(() => void) | null>(null)
+
+/** A button inside a pop-up (Cancel, Close…) that closes it with the same gentle fade as Escape. */
+export function ModalCloseButton({
+  className = 'soft-button',
+  children
+}: {
+  className?: string
+  children: ReactNode
+}): React.JSX.Element {
+  const close = useContext(ModalClose)
+  return (
+    <button type="button" className={className} onClick={() => close?.()}>
+      {children}
+    </button>
+  )
+}
 
 /**
  * A cosy pop-up over the page. Escape or clicking outside closes it, and keyboard focus
- * starts inside it and returns to where it was afterwards.
+ * starts inside it and returns to where it was afterwards. It fades in and out.
  */
 export function Modal({
   title,
@@ -20,6 +49,17 @@ export function Modal({
   extraWide?: boolean
 }): React.JSX.Element {
   const panel = useRef<HTMLDivElement>(null)
+  const [closing, setClosing] = useState(false)
+  const latestOnClose = useRef(onClose)
+  latestOnClose.current = onClose
+
+  const closingRef = useRef(false)
+  const close = useCallback(() => {
+    if (closingRef.current) return
+    closingRef.current = true
+    setClosing(true)
+    window.setTimeout(() => latestOnClose.current(), CLOSE_MS)
+  }, [])
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
@@ -29,48 +69,53 @@ export function Modal({
     )
     ;(first ?? panel.current)?.focus()
     const onKey = (e: KeyboardEvent): void => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') close()
     }
     window.addEventListener('keydown', onKey)
     return () => {
       window.removeEventListener('keydown', onKey)
       previous?.focus()
     }
-  }, [onClose])
+  }, [close])
 
   // Rendered at the top of the page so it always sits above the sidebar and title bar.
   return createPortal(
-    <div
-      className="modal-backdrop"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose()
-      }}
-    >
+    <ModalClose.Provider value={close}>
       <div
-        ref={panel}
-        className={`modal${wide ? ' modal--wide' : ''}${extraWide ? ' modal--extra-wide' : ''}`}
-        role="dialog"
-        aria-modal="true"
-        tabIndex={-1}
-        aria-labelledby="modal-title"
+        className={`modal-backdrop${closing ? ' modal-backdrop--closing' : ''}`}
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget) close()
+        }}
       >
-        <div className="modal__head">
-          <button
-            type="button"
-            className="modal__back"
-            onClick={onClose}
-            aria-label="Back"
-            data-modal-back
-          >
-            ←
-          </button>
-          <h2 id="modal-title" className="modal__title">
-            {title}
-          </h2>
+        <div
+          ref={panel}
+          className={`modal${wide ? ' modal--wide' : ''}${extraWide ? ' modal--extra-wide' : ''}`}
+          role="dialog"
+          aria-modal="true"
+          tabIndex={-1}
+          aria-labelledby="modal-title"
+        >
+          <div className="modal__head">
+            <button
+              type="button"
+              className="modal__back"
+              onClick={close}
+              aria-label="Back"
+              data-modal-back
+            >
+              ←
+            </button>
+            <h2 id="modal-title" className="modal__title">
+              {title}
+            </h2>
+          </div>
+          {children}
         </div>
-        {children}
       </div>
-    </div>,
+    </ModalClose.Provider>,
     document.body
   )
 }
+
+/** True while any pop-up is open (shortcuts stay quiet then). */
+export const isModalOpen = (): boolean => !!document.querySelector('.modal-backdrop')

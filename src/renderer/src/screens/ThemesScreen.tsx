@@ -22,11 +22,12 @@ export function ThemesScreen({
       </div>
 
       <div className="theme-grid">
-        {THEMES.map((t) => (
+        {THEMES.map((t, index) => (
           <button
             key={t.id}
             type="button"
-            className="theme-card"
+            className="theme-card rise-in"
+            style={{ '--i': index } as React.CSSProperties}
             aria-pressed={theme === t.id}
             onClick={() => onPick(t.id)}
           >

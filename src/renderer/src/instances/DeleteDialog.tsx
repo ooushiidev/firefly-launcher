@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { Instance } from '../../../shared/instances'
-import { Modal } from '../components/Modal'
+import { Modal, ModalCloseButton } from '../components/Modal'
 
 export function DeleteDialog({
   instance,
@@ -34,9 +34,7 @@ export function DeleteDialog({
       </p>
       {problem && <p className="soft-note soft-note--problem">{problem}</p>}
       <div className="modal__actions">
-        <button type="button" className="soft-button" onClick={onClose}>
-          Cancel
-        </button>
+        <ModalCloseButton>Cancel</ModalCloseButton>
         <button type="button" className="danger-button" onClick={remove} disabled={working}>
           {working ? 'Deleting…' : 'Delete'}
         </button>

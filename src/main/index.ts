@@ -40,6 +40,7 @@ import {
   type SkinsResult
 } from '../shared/skins'
 import { checkForUpdates, getUpdateState, installUpdate, startUpdater } from './launcher/updater'
+import { loadWindowState, MIN_SIZE, rememberWindow } from './launcher/windowState'
 import { listGameVersions } from './game/versions'
 import { totalmem } from 'os'
 import { defaultMemoryMb } from './game/helpers'
@@ -88,11 +89,12 @@ function inUse(id: string): boolean {
 }
 
 function createWindow(): void {
+  // Opens where you left it: same spot, same size, maximised if it was.
+  const saved = loadWindowState()
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 760,
-    minWidth: 960,
-    minHeight: 620,
+    ...saved.bounds,
+    minWidth: MIN_SIZE.width,
+    minHeight: MIN_SIZE.height,
     show: false,
     frame: false, // Firefly draws its own cosy title bar
     icon, // the firefly logo in the taskbar
@@ -109,7 +111,11 @@ function createWindow(): void {
     }
   })
 
-  mainWindow.on('ready-to-show', () => mainWindow?.show())
+  mainWindow.on('ready-to-show', () => {
+    if (saved.maximized) mainWindow?.maximize()
+    mainWindow?.show()
+  })
+  rememberWindow(mainWindow)
 
   // Let the title bar know when to swap the maximise / restore icon.
   const sendMaximized = (): void => {

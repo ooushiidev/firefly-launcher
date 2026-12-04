@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { isBusy } from '../../../shared/game'
 import type { Instance } from '../../../shared/instances'
+import { isModalOpen } from '../components/Modal'
 import { Campfire, PlusIcon } from '../components/PixelIcons'
 import { GameActivity } from '../game/GameActivity'
 import { useGame } from '../game/useGame'
@@ -11,7 +12,14 @@ import { InstanceSettingsDialog } from '../instances/InstanceSettingsDialog'
 import { NewInstanceDialog } from '../instances/NewInstanceDialog'
 import { useInstances } from '../instances/useInstances'
 
-export function InstancesScreen(): React.JSX.Element {
+export function InstancesScreen({
+  wantsNewInstance = false,
+  onNewInstanceOpened
+}: {
+  /** Ctrl+N was pressed: open "New instance" */
+  wantsNewInstance?: boolean
+  onNewInstanceOpened?: () => void
+}): React.JSX.Element {
   const { instances, refresh } = useInstances()
   const { status, log, launch } = useGame()
   const [creating, setCreating] = useState(false)
@@ -38,6 +46,30 @@ export function InstancesScreen(): React.JSX.Element {
 
   const active = instances?.find((i) => i.id === status.instanceId)
 
+  useEffect(() => {
+    if (!wantsNewInstance) return
+    setCreating(true)
+    onNewInstanceOpened?.()
+  }, [wantsNewInstance, onNewInstanceOpened])
+
+  // Ctrl+S opens the settings of the instance under your mouse (or the one you've tabbed to).
+  const hovered = useRef<string | null>(null)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      if (!e.ctrlKey || e.shiftKey || e.altKey || e.key.toLowerCase() !== 's') return
+      e.preventDefault()
+      if (e.repeat || isModalOpen()) return
+      const focused = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>(
+        '[data-instance-id]'
+      )?.dataset.instanceId
+      const id = hovered.current ?? focused
+      const instance = instances?.find((i) => i.id === id)
+      if (instance) setSettingsFor(instance)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [instances])
+
   const onSettingsSaved = useCallback(
     (updated: Instance, message: string) => {
       setSettingsFor(updated)
@@ -55,9 +87,14 @@ export function InstancesScreen(): React.JSX.Element {
       </div>
 
       <div className="instance-grid">
-        {instances?.map((instance) => (
+        {instances?.map((instance, index) => (
           <InstanceCard
             key={instance.id}
+            index={index}
+            onHover={(over) => {
+              if (over) hovered.current = instance.id
+              else if (hovered.current === instance.id) hovered.current = null
+            }}
             instance={instance}
             status={status}
             onPlay={() => launch(instance.id)}
@@ -95,6 +132,7 @@ export function InstancesScreen(): React.JSX.Element {
           className="fab"
           onClick={() => setCreating(true)}
           aria-label="New instance"
+          title="New instance (Ctrl+N)"
         >
           <PlusIcon />
           <span className="fab__label">New instance</span>
