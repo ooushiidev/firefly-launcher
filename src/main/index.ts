@@ -29,6 +29,8 @@ import { signIn } from './accounts/service'
 import { accountsState, removeAccount, setActiveAccount } from './accounts/store'
 import { applySkin, getLook, resetSkin, setCape } from './skins/service'
 import { listLibrary, removeFromLibrary } from './skins/library'
+import { capeCatalog, getTryOn, setTryOn } from './skins/wardrobe'
+import { isOfficialCapeKey } from '../shared/capes'
 import {
   cleanSkinName,
   isCapeId,
@@ -459,6 +461,15 @@ function registerIpc(): void {
       throw new Error('Not allowed')
     }
     return lookChange(() => setCape(capeId))
+  })
+  // Wardrobe: official capes, tried on your own screen only.
+  ipcMain.handle(IPC.wardrobeCapes, (event) => (fromMainWindow(event) ? capeCatalog() : []))
+  ipcMain.handle(IPC.wardrobeGetTryOn, (event) => (fromMainWindow(event) ? getTryOn() : null))
+  ipcMain.handle(IPC.wardrobeSetTryOn, (event, key: unknown) => {
+    if (!fromMainWindow(event) || (key !== null && !isOfficialCapeKey(key))) {
+      throw new Error('Not allowed')
+    }
+    return setTryOn(key)
   })
   ipcMain.handle(IPC.skinsLibrary, (event) => (fromMainWindow(event) ? listLibrary() : []))
   ipcMain.handle(IPC.skinsLibraryRemove, async (event, id: unknown) => {

@@ -88,7 +88,8 @@ async function mojang(method: string, path = '', body?: Body, retry = true): Pro
 // Textures never change at the same address, so they're kept for the session.
 const textures = new Map<string, Buffer>()
 
-async function texture(url: unknown): Promise<Buffer | null> {
+/** A texture from Mojang's texture server (checked, cached for the session), or null. */
+export async function texture(url: unknown): Promise<Buffer | null> {
   const safe = safeSkinUrl(url)
   if (!safe) return null
   const cached = textures.get(safe)
@@ -106,7 +107,7 @@ async function texture(url: unknown): Promise<Buffer | null> {
 }
 
 /** The texture id at the end of a textures.minecraft.net address. */
-const textureKey = (url: unknown): string | undefined =>
+export const textureKey = (url: unknown): string | undefined =>
   safeSkinUrl(url)
     ?.split('/')
     .pop()
@@ -138,6 +139,7 @@ async function toProfile(
         if (!bytes || typeof cape.id !== 'string') return null
         return {
           id: cape.id,
+          key: textureKey(cape.url),
           name: typeof cape.alias === 'string' ? cape.alias.slice(0, 40) : 'Cape',
           image: dataUrl(bytes),
           active: cape.state === 'ACTIVE'

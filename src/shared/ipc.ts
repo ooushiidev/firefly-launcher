@@ -1,4 +1,5 @@
 import type { AccountsState, SignInResult } from './accounts'
+import type { CatalogCape } from './capes'
 import type { ApplySkin, LibrarySkin, PickSkinResult, SkinsResult } from './skins'
 import type { GameStatus } from './game'
 import type { GameVersion, Instance, InstancePatch, NewInstance } from './instances'
@@ -61,7 +62,10 @@ export const IPC = {
   skinsReset: 'skins:reset',
   skinsSetCape: 'skins:set-cape',
   skinsLibrary: 'skins:library',
-  skinsLibraryRemove: 'skins:library-remove'
+  skinsLibraryRemove: 'skins:library-remove',
+  wardrobeCapes: 'wardrobe:capes',
+  wardrobeGetTryOn: 'wardrobe:get-try-on',
+  wardrobeSetTryOn: 'wardrobe:set-try-on'
 } as const
 
 // Everything the Firefly screens are allowed to ask the main process for.
@@ -177,6 +181,13 @@ export interface FireflyApi {
     setCape: (capeId: string | null) => Promise<SkinsResult>
     library: () => Promise<LibrarySkin[]>
     removeFromLibrary: (id: string) => Promise<LibrarySkin[]>
+  }
+  wardrobe: {
+    /** The official capes to try on (pictures fetched from Mojang; needs the internet) */
+    capes: () => Promise<CatalogCape[]>
+    /** The cape you're trying on (its texture id), or null */
+    getTryOn: () => Promise<string | null>
+    setTryOn: (key: string | null) => Promise<string | null>
   }
   versions: {
     /** Every Minecraft version from Mojang, newest first. Throws if Mojang can't be reached. */

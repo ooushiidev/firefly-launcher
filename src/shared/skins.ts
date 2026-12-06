@@ -10,6 +10,8 @@ export interface OwnedCape {
   id: string
   /** Mojang's name for it, e.g. "Migrator" */
   name: string
+  /** Mojang's texture id (matches the Wardrobe's cape list) */
+  key?: string
   /** The cape texture as a data URL (fetched by Firefly from Mojang's texture server) */
   image: string
   active: boolean

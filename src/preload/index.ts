@@ -87,6 +87,11 @@ const firefly: FireflyApi = {
   versions: {
     list: () => ipcRenderer.invoke(IPC.versionsList)
   },
+  wardrobe: {
+    capes: () => ipcRenderer.invoke(IPC.wardrobeCapes),
+    getTryOn: () => ipcRenderer.invoke(IPC.wardrobeGetTryOn),
+    setTryOn: (key) => ipcRenderer.invoke(IPC.wardrobeSetTryOn, key)
+  },
   skins: {
     look: () => ipcRenderer.invoke(IPC.skinsLook),
     pick: () => ipcRenderer.invoke(IPC.skinsPick),
